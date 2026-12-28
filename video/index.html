@@ -1,0 +1,3204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050810">
+<title>Infra Education · 昇腾与 AI Infra 芯片课</title>
+<link rel="icon" type="image/svg+xml" href="./player/mark.svg">
+<link rel="stylesheet" href="./player/room.css">
+<style>
+.mast nav,.companions,#ended a[data-module],#routes [data-module]{display:none}
+@media(max-width:670px){.mast{display:flex;flex-wrap:wrap;gap:12px}.mast .aspect{margin-left:auto}}
+</style>
+</head>
+<body>
+<header class="mast wrap">
+  <div class="identity"><img src="./player/mark.svg" alt="" width="35" height="35"><strong>Infra Education</strong><span>昇腾与 AI Infra 芯片课</span></div>
+  <nav aria-label="课程导航">
+    <a data-module id="navArticles" href="../articles/dist/index.html"><i data-i="orbit"></i>知识星图</a>
+    <a data-module id="navLab" href="../lab/dist/index.html"><i data-i="cube"></i>3D 实验室</a>
+  </nav>
+  <div class="aspect" role="group" aria-label="视频画幅">
+    <button id="wide" aria-pressed="true" title="横屏 16∶9"><i data-i="wide"></i>横屏<span>16∶9</span></button>
+    <button id="tall" aria-pressed="false" title="竖屏 9∶16"><i data-i="tall"></i>竖屏<span>9∶16</span></button>
+  </div>
+</header>
+<main class="wrap">
+<div class="room">
+  <section class="cinema" aria-label="放映机">
+    <div id="stage">
+      <div id="picture">
+        <video id="screen" playsinline preload="metadata" poster="./vector-add/cover.png" controls></video>
+        <div hidden id="ended">
+          <i data-i="done"></i><strong>本集已完成</strong>
+          <p id="endNext"></p>
+          <div><a data-module id="endLab">进入 3D 实验</a><a data-module id="endArticle">读图文</a><button id="again">重播</button>
+          <button id="cancelNext">取消连播</button></div>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="start" class="primary" aria-label="播放本集"><i data-i="play"></i><span>播放本集</span></button>
+        <time id="stamp">00:00</time>
+        <div class="seek"><div id="track"><div id="ticks"></div><div id="loopMark" hidden></div></div>
+          <input type="range" id="scrub" min="0" max="4050" step="1" value="0" aria-label="逐帧定位">
+        </div>
+        <time id="length">02:15</time>
+        <button class="icon" id="mute" aria-label="静音" title="静音 M"><i data-i="volume"></i></button>
+        <button class="icon" id="full" aria-label="全屏" title="全屏 F"><i data-i="full"></i></button>
+      </div>
+    </div>
+    <p id="error" role="alert" hidden>未能读取影片。请确认整份 video 目录已解压，也可用下方 MP4 链接打开。</p>
+    <div class="assist" role="group" aria-label="学习工具">
+      <div id="speeds" role="group" aria-label="播放倍速"></div>
+      <div class="steps">
+        <button id="prevFrame" aria-label="上一帧" title="上一帧 ,"><i data-i="back"></i></button>
+        <button id="nextFrame" aria-label="下一帧" title="下一帧 ."><i data-i="next"></i></button>
+        <span id="frameLabel" title="当前帧，从 0 开始计数"></span>
+      </div>
+      <div class="ab">
+        <button id="setA" title="设置循环起点"><i data-i="repeat"></i>设 A</button>
+        <button id="setB" title="设置循环终点">设 B</button>
+        <button id="clearAB" title="清除 A-B 循环" aria-label="清除循环" disabled><i data-i="x"></i></button>
+      </div>
+      <div class="more">
+        <button id="copyLink" aria-label="复制时间码链接" title="复制时间码链接"><i data-i="link"></i><span>分享时刻</span></button>
+        <button id="help" aria-label="快捷键" title="快捷键 ?"><i data-i="keys"></i></button>
+      </div>
+    </div>
+    <div class="status"><button id="resume" hidden></button><span id="abStatus" role="status"></span></div>
+  </section>
+  <div class="titleblock">
+    <div class="kicker"><span id="number"></span><span id="domains"></span></div>
+    <h1 id="title"></h1>
+  </div>
+  <aside aria-label="课程伴读">
+    <section class="orbit">
+      <div class="section-title"><h2>AI Infra 六大星域</h2><span id="watched"></span></div>
+      <div id="stars" aria-label="按星域浏览路线图"></div>
+    </section>
+    <div class="tabs" role="tablist" aria-label="学习面板">
+      <button role="tab" id="tab-episodes" aria-controls="list" aria-selected="true">选集与章节</button>
+      <button role="tab" id="tab-script" aria-controls="script" aria-selected="false">同步讲稿</button>
+      <button role="tab" id="tab-sources" aria-controls="sources" aria-selected="false">技术依据</button>
+    </div>
+    <section id="list" role="tabpanel" aria-labelledby="tab-episodes">
+      <nav id="episodes" aria-label="选集"></nav>
+      <div class="section-title chapter-head"><h2>本集章节</h2><span><i data-i="star"></i> 暂停思考</span></div>
+      <nav id="chapters" aria-label="本集章节"></nav>
+    </section>
+    <section id="script" hidden role="tabpanel" aria-labelledby="tab-script">
+      <label class="search"><i data-i="search"></i><input type="search" id="search" aria-label="搜索本集讲稿" placeholder="搜索本集术语、算式或字幕"></label>
+      <div class="reading" aria-label="讲解内容" role="group">
+        <button data-mode="text" aria-pressed="true">字幕</button>
+        <button data-mode="narration" aria-pressed="false">讲解稿</button>
+        <button data-mode="direction" aria-pressed="false">分镜</button>
+      </div>
+      <div class="subtools"><button id="copyNotes"><i data-i="copy"></i>复制带时间戳笔记</button><button id="follow" aria-pressed="true">跟随播放</button></div>
+      <div id="transcript" class="scroller"></div>
+      <p id="noMatches" role="status" hidden>本集没有这个关键词，试试其他术语。</p>
+    </section>
+    <section id="sources" hidden role="tabpanel" aria-labelledby="tab-sources">
+      <h2>技术依据与算例</h2><div id="evidence" class="scroller"></div>
+    </section>
+  </aside>
+  <div class="lesson">
+    <section id="think">
+      <div class="thinkhead"><i data-i="star"></i><h2>暂停思考</h2><time id="quizTime"></time><button id="jumpThink"><i data-i="target"></i>跳到关键帧并暂停思考</button></div>
+      <p id="question"></p>
+      <div id="quiz" hidden><div id="answers"></div><div id="feedback" role="status"></div></div>
+    </section>
+    <p id="intro"></p>
+    <nav class="companions" aria-label="继续学习">
+      <a data-module id="articleLink"><i data-i="book"></i><span>精读对应图文讲义</span><i data-i="arrow"></i></a>
+      <a data-module id="labLink"><i data-i="cube"></i><span>在 3D 实验室亲手操作这一步</span><i data-i="arrow"></i></a>
+    </nav>
+    <nav aria-label="本集文件" class="resources">
+      <a id="save" download><i data-i="download"></i><span>横屏 MP4</span></a>
+      <a id="srt" download>字幕 SRT</a>
+      <a id="cover" download>封面 PNG</a>
+      <button id="readScript">讲解稿</button><button id="story">分镜</button><button id="readSource">技术来源</button>
+    </nav>
+  </div>
+</div>
+<section id="roadmap">
+  <div class="section-title"><h2>AI Infra 六大方向视频路线图</h2><button id="resetMap">全部剧集</button></div>
+  <nav id="filters" aria-label="星域筛选"></nav>
+  <div id="routes"></div>
+</section>
+
+<footer><span>Infra Education　·　InfraSink Studio 制作</span></footer>
+<noscript>选集和逐帧学习需要 JavaScript。也可以直接打开各集目录里的 MP4。</noscript>
+</main>
+<dialog id="shortcuts"><form method="dialog"><button aria-label="关闭"><i data-i="x"></i></button></form><h2>放映快捷键</h2><dl id="keys"></dl></dialog>
+<dialog id="moduleDialog"><form method="dialog"><button aria-label="关闭"><i data-i="x"></i></button></form><h2>打开配套课程</h2><p id="moduleInfo"></p><code id="targetPath"></code><button id="pick">核对本地完整课程目录</button><input type="file" id="folder" hidden webkitdirectory multiple></dialog>
+<dialog id="clipboard"><form method="dialog"><button aria-label="关闭"><i data-i="x"></i></button></form><h2>选中后即可复制</h2><textarea readonly aria-label="笔记或链接"></textarea></dialog>
+<div id="toast" hidden role="status"></div>
+<script id="catalog" type="application/json">
+[
+  {
+    "slug": "vector-add",
+    "title": "一行加法代码，芯片内部发生了什么？",
+    "short": "向量加法",
+    "description": "把 1 加 3，芯片很快就能得到 4。可这时去读结果，为什么还读不到？跟着第 1 块数据进出昇腾向量核，数清做 8,192 次加法要读写多少字节。片中以 Atlas A2 训练产品为例，动画的布局、通道数量和速度均为教学示意。",
+    "theme": "#65B8FF",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "一行加法，芯片里发生了什么？"
+      ],
+      [
+        13.5,
+        "从两对数到整排数据"
+      ],
+      [
+        36.0,
+        "跟紧 01 号块"
+      ],
+      [
+        63.0,
+        "两排数怎样相加？"
+      ],
+      [
+        81.0,
+        "答案现在在哪儿？"
+      ],
+      [
+        103.5,
+        "一块数据，三趟搬运"
+      ]
+    ],
+    "domains": [
+      "01"
+    ],
+    "thumb": "vector-add/thumb.webp",
+    "article": "../articles/dist/vector-add.html",
+    "lab": "../lab/dist/index.html?learn=add&topic=vector-add",
+    "quiz": {
+      "at": 87,
+      "question": "4 和 6 已经算出来了。它们此刻存在哪里？",
+      "choices": [
+        "核外的目标地址",
+        "核内的 UB",
+        "输入 A 的原地址"
+      ],
+      "correct": 1,
+      "feedback": [
+        "再看核外的目标格。写回还没发生。",
+        "对，绿色的 4 和 6 正在 UB 等待写回。",
+        "蓝色输入仍是 1 和 2。找一找绿色的结果。"
+      ],
+      "explanation": "1 + 3 = 4，2 + 4 = 6。Vector 把结果放进 UB 的输出区。等 MTE3 把这一块搬到全局内存 GM，核外的目标地址才有这份答案。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.033,
+        "text": "把两排数按位置配对。\n第一对，先走 1 格，再走 3 格。",
+        "direction": "从两个起点沿数轴观察。蓝色弧线走一格，橙色弧线续走三格，第一条轨迹落在 4。",
+        "narration": "先把两排数对齐。从零出发，先向右走一格，再向右走三格，落在 4。"
+      },
+      {
+        "start": 4.033,
+        "end": 8.833,
+        "text": "第二对从 2 出发。\n再走 4 格，会落在哪里？",
+        "direction": "第二条数轴按相同刻度先走 2 格，再走 4 格。第一条停在 4，第二条停在 6。",
+        "narration": "看第二对。这次先走到 2，再向右走四格，答案是 6。"
+      },
+      {
+        "start": 8.833,
+        "end": 13.5,
+        "text": "这样一排数叫向量。\n把对应位置相加，就写成这一行。",
+        "direction": "收去刻度，数字按来源归队。两个蓝数、两个橙数和两个绿色结果进入三对方括号。",
+        "narration": "这样一排数就叫向量。按位置相加，两个答案可以写在一起。"
+      },
+      {
+        "start": 13.5,
+        "end": 18.233,
+        "text": "现在，每一排都放进 49,152 个数。\n刚算过的两对还在排头。",
+        "direction": "方括号退场，两排输入保持先后次序，在首对右侧伸出压缩的长刻度。",
+        "narration": "现在，每一排都放进 49,152 个数。刚算过的两对还在排头。"
+      },
+      {
+        "start": 18.233,
+        "end": 22.2,
+        "text": "每次取 8,192 对，\n两排沿同样的位置切开。",
+        "direction": "五道分界一起分开，露出六组连续编号。到位后留出时间核算总数。",
+        "narration": "每次取 8,192 对，两排沿同样的位置切开。"
+      },
+      {
+        "start": 22.2,
+        "end": 27.267,
+        "text": "跟住 01 号块。\n看，头两对数都在这里。",
+        "direction": "第一段保留实色。两根定位线展开，首两项放大到下方，标明其余 8,190 对。",
+        "narration": "把编号 01 的这一块放大。看，开头的 1 和 3、2 和 4 都还在。"
+      },
+      {
+        "start": 27.267,
+        "end": 31.067,
+        "text": "每个数用 16 位浮点格式保存，\n叫 FP16，占两个字节。",
+        "direction": "从第一个蓝色 1 取出二进制位型，高八位和低八位各用一条刻度括起。",
+        "narration": "看这个 1。用 16 位浮点格式，也就是 FP16 存放它，八位一组，正好两个字节。"
+      },
+      {
+        "start": 31.067,
+        "end": 36.0,
+        "text": "同一块里，蓝、橙各一排。\n算算一排有多大。",
+        "direction": "两段八位刻度合成两个字节，乘以一排的元素数。给出十进制字节数和 KiB 的对应。",
+        "narration": "一排有 8,192 个数，每个两个字节。算下来是 16,384 字节，也就是 16 KiB。"
+      },
+      {
+        "start": 36.0,
+        "end": 40.267,
+        "text": "把视线移到芯片。\n这两排数还在计算核外面。",
+        "direction": "斜视封装，机械盖板错开，露出存储堆栈和通往向量单元的通道。",
+        "narration": "把视线移到芯片。这两排数还在计算核外面。"
+      },
+      {
+        "start": 40.267,
+        "end": 45.167,
+        "text": "程序从全局内存读数。\n这里由高带宽内存 HBM 存放数据。",
+        "direction": "机位沿堆栈下探，落到 01 号的两路输入端。全局内存是程序看到的地址空间。",
+        "narration": "程序访问的这片空间叫全局内存。在这里，数据存在高带宽内存 HBM 里。"
+      },
+      {
+        "start": 45.167,
+        "end": 49.267,
+        "text": "先认准两个空位。\n等会儿，蓝、橙各占一个。",
+        "direction": "从输入端沿通路看到核内空槽。保留右侧计算单元，尚不点亮。",
+        "narration": "先认准两个空位。等会儿，蓝、橙各占一个。"
+      },
+      {
+        "start": 49.267,
+        "end": 53.833,
+        "text": "蓝色这一排先出发。\n搬入数据的单元叫 MTE2。",
+        "direction": "蓝色 01 号副本穿过搬入通道，跟拍至第一排输入槽。核外原数据保留。",
+        "narration": "蓝色这一排先出发。搬入数据的单元叫 MTE2。"
+      },
+      {
+        "start": 53.833,
+        "end": 58.167,
+        "text": "核内这片暂存空间叫 UB。\n第一排到了，还缺另一排。",
+        "direction": "推进到统一缓冲区。只有第一排填满，第二排和输出槽仍空。",
+        "narration": "核内的统一缓冲区，简称 UB。蓝色这一排已经到了，但还缺另一份输入。"
+      },
+      {
+        "start": 58.167,
+        "end": 63.0,
+        "text": "同一条搬入通路，\n再送来橙色这一排。",
+        "direction": "橙色 01 号副本抵达第二排，两个输入同时就绪。",
+        "narration": "同一条搬入通路，再送来橙色这一排。"
+      },
+      {
+        "start": 63.0,
+        "end": 67.7,
+        "text": "接下来轮到向量计算单元，\n也就是 Vector。",
+        "direction": "机位沿两条输入路径平移，露出并排的计算通道。",
+        "narration": "接下来轮到向量计算单元，也就是 Vector。"
+      },
+      {
+        "start": 67.7,
+        "end": 71.8,
+        "text": "第一个位置取 1 和 3，\n第二个位置取 2 和 4。",
+        "direction": "两排操作数从 UB 进入并排通道。保持同一列的数值配对。",
+        "narration": "第一个位置取 1 和 3，第二个位置取 2 和 4。"
+      },
+      {
+        "start": 71.8,
+        "end": 76.867,
+        "text": "一条向量指令能处理好几对数。\n先看这两对。",
+        "direction": "两条计算通路并行激活，第一列得到 4，第二列同时得到 6。通道数仅作示意。",
+        "narration": "一条向量指令可以处理多对数。看前两列，4 和 6 一起出来了。"
+      },
+      {
+        "start": 76.867,
+        "end": 81.0,
+        "text": "后面的数也这样分批相加。\n这一块共有 8,192 对。",
+        "direction": "拉开计算阵列，批次接续推进，计数达到 8,192。旧输入用完，槽位可以复用。",
+        "narration": "经过一批又一批相加，01 号块的 8,192 对数就算完了。用过的输入空间可以再利用。"
+      },
+      {
+        "start": 81.0,
+        "end": 85.233,
+        "text": "结果先回到 UB，\n放进刚才留出的输出位置。",
+        "direction": "绿色结果 01 沿独立返程线路回到核内输出槽。输入位置此时已可复用。",
+        "narration": "结果先回到 UB，放进刚才留出的输出位置。"
+      },
+      {
+        "start": 85.233,
+        "end": 90.467,
+        "text": "4 和 6 已经算出来了。\n为什么核外还读不到？",
+        "direction": "停在核内已有结果、核外目标尚空的对照上。保留两处的标记，方便从课程页直接定位。",
+        "narration": "留意两个地方。UB 里已经有了 4 和 6，全局内存的目标位置却还在等。"
+      },
+      {
+        "start": 90.467,
+        "end": 94.3,
+        "text": "还差最后一趟。\n负责把结果搬出去的叫 MTE3。",
+        "direction": "沿绿色通道移向搬出单元，指出它与先前蓝橙输入的不同方向。",
+        "narration": "还差最后一趟。负责把结果搬出去的叫 MTE3。"
+      },
+      {
+        "start": 94.3,
+        "end": 99.267,
+        "text": "等写回完成，\n核外的结果区才有了 4 和 6。",
+        "direction": "绿色 01 号块沿搬出端返回全局内存。目标写完才显示首两项，核内输出槽随后释放。",
+        "narration": "等写回完成，核外的结果区才有了 4 和 6。"
+      },
+      {
+        "start": 99.267,
+        "end": 103.5,
+        "text": "这里省略了缓存。\n有些读写可以在缓存里完成。",
+        "direction": "从核外写回位置稍稍后撤，保留 01。提示图中的逻辑读写量和 HBM 实际流量有别。",
+        "narration": "图中省略了缓存，实际访问高带宽内存的字节数，还得看缓存的情况。"
+      },
+      {
+        "start": 103.5,
+        "end": 107.6,
+        "text": "只数 01 号块进出核的这三趟。\n先看两次读入。",
+        "direction": "同一刻度下依次量出 A 和 B 各 16 KiB。两条刻度的读入方向相同。",
+        "narration": "只数 01 号块进出核的这三趟。先看两次读入。"
+      },
+      {
+        "start": 107.6,
+        "end": 112.8,
+        "text": "写回的结果也是一排。\n和一份输入一样大。",
+        "direction": "第三段刻度从右往左写回。绿段与两个输入段等长，表示同为 FP16。",
+        "narration": "两份输入共读入了 32 KiB，还要写回一份 16 KiB 的结果。"
+      },
+      {
+        "start": 112.8,
+        "end": 117.233,
+        "text": "8,192 次加法，\n进出核的有效数据有 48 KiB。",
+        "direction": "三段量尺收拢为同一条 48 KiB 的读写记录，保留两个读入与一个写出的分界。",
+        "narration": "8,192 次加法，进出核的有效数据有 48 KiB。"
+      },
+      {
+        "start": 117.233,
+        "end": 121.267,
+        "text": "其余五块也各走三趟。\n六块刚好覆盖全部位置。",
+        "direction": "同一份读写记录延展为六份。每块 8,192 对，覆盖 49,152 个位置。",
+        "narration": "六块数据，每块 8,192 对，一共要做 49,152 次加法。"
+      },
+      {
+        "start": 121.267,
+        "end": 126.267,
+        "text": "六块合起来，\n有效读写量是 288 KiB。",
+        "direction": "同尺计量六块。分别合计两路读取和一路写入，展示 6 × 48 KiB。",
+        "narration": "每块 48 KiB，六块总共读写 288 KiB 的有效数据。"
+      },
+      {
+        "start": 126.267,
+        "end": 130.133,
+        "text": "我们刚才只跟了一块。\n芯片里，很多计算都在进行。",
+        "direction": "视线退回完整芯片，附近计算单元依次参与其他批次，01 的位置仍可辨认。",
+        "narration": "我们刚才只跟了一块。芯片里，很多计算都在进行。"
+      },
+      {
+        "start": 130.133,
+        "end": 135.0,
+        "text": "算 01 号块的时候，\n能把 02 号块也搬进来吗？",
+        "direction": "整机上方保留首块的三步。用第二条起点向计算阶段靠近，为下一集的同尺比较留下问题。",
+        "narration": "算 01 号块的时候，能把 02 号块也搬进来吗？"
+      }
+    ],
+    "sources": [
+      {
+        "title": "算例与条件",
+        "paragraphs": [
+          "本集以 Atlas A2 训练产品上基于 UB 的向量加法为例。开头的方括号表示数学向量，+ 表示同一位置的两个数相加。第一个位置是 1 + 3 = 4，第二个位置是 2 + 4 = 6。若在 Python 里直接用两个列表做加法，得到的是列表拼接。"
+        ],
+        "links": []
+      },
+      {
+        "title": "跟踪一块数据",
+        "paragraphs": [
+          "在这个例子里，算子通过全局内存（GM）访问设备的高带宽内存（HBM）。二级缓存（L2）能满足一部分访问。镜头把搬运的起点和终点画在 HBM，省略缓存命中与回写时机。参见华为 MindStudio Insight 26.2.0 《Operator Tuning》 的 Terminology 表和 Roofline 表 4、5，其中分别列出 HBM、L2 的读写和 GM 与 UB 的传输。",
+          "搬入单元 MTE2 把两路输入从 GM 搬到核内的统一缓冲区（UB）。向量计算单元 Vector 从 UB 取数，按位置相加，结果先写进 UB，再由搬出单元 MTE3 写回 GM。参见 CANN 9.1.X《Basic Architecture》 的图 4、表 2 和 Typical Data Flow。画中返回的 UB 与搬入时的 UB 属于同一块本地存储，输入和输出可以占用不同地址。",
+          "一条向量指令能处理多个元素。手算的两个位置只展示运算规则，画面里的格子数量不代表硬件一次能算多少个数。实际代码还需处理对齐、尾块和同步。参见 CANN 9.2.X《Memory Vector Computation Programming》 的 Memory Data Movement、Mask Setting 及 Add 示例。"
+        ],
+        "links": [
+          {
+            "title": "MindStudio Insight 26.2.0 《Operator Tuning》",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/mindstudio/2620/visualization_tool/MindStudioInsight/docs/en/user_guide/operator_tuning.md"
+          },
+          {
+            "title": "CANN 9.1.X《Basic Architecture》",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/910/programug/Ascendcopdevg/docs/en/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md"
+          },
+          {
+            "title": "CANN 9.2.X《Memory Vector Computation Programming》",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/920/programug/Ascendcopdevg/docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/memory_vector_computation.md"
+          }
+        ]
+      },
+      {
+        "title": "复算方法",
+        "paragraphs": [
+          "若两路输入和输出均为 FP16（16 位浮点数，每个 2 字节），一块有 n 对数，则两路输入共 4n 字节，结果 2n 字节。处理这一块做 n 次逐元素加法，GM 与 UB 之间的有效数据量合计 6n 字节。物理 HBM 的实际流量受缓存、对齐等因素影响。分块数、运动速度、硬件布局和相对尺寸均为教学示意。"
+        ],
+        "links": []
+      },
+      {
+        "title": "片中的六块",
+        "paragraphs": [
+          "取 A 与 B 各 49,152 个 FP16 元素。连续切成六对等长输入块，每块内有 8,192 对，结果 C 同为 FP16。第 1 块只展示前两项。所有块都复用同样的加法规则。",
+          "对象 读 A　·　单块 16 KiB　·　六块合计 96 KiB",
+          "对象 读 B　·　单块 16 KiB　·　六块合计 96 KiB",
+          "对象 写 C　·　单块 16 KiB　·　六块合计 96 KiB",
+          "对象 GM 与 UB 间的有效读写量　·　单块 48 KiB　·　六块合计 288 KiB",
+          "对象 加法次数　·　单块 8,192　·　六块合计 49,152",
+          "两个输入块和一个输出块占用的空间，在本例中恰好也等于单次读写量。第二集增加缓存槽位时，预留空间增大，同样六块的有效读写量保持不变。1 KiB 按 1,024 字节换算。可另查 Ascend C 的数据通路表 中 GM 到 UB、UB 到 GM 两行。"
+        ],
+        "links": [
+          {
+            "title": "Ascend C 的数据通路表",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/data_move_guide/overview/data_path.html#数据通路与搬运流水"
+          }
+        ]
+      }
+    ],
+    "domainsMeta": [
+      {
+        "id": "01",
+        "name": "硬件架构与芯片底层",
+        "color": "#65B8FF"
+      },
+      {
+        "id": "02",
+        "name": "异构软件栈与编译系统",
+        "color": "#B2A3FF"
+      },
+      {
+        "id": "03",
+        "name": "算子开发与内核优化",
+        "color": "#FFC077"
+      },
+      {
+        "id": "04",
+        "name": "分布式通信与集群网络",
+        "color": "#58DCC1"
+      },
+      {
+        "id": "05",
+        "name": "大模型分布式训练系统",
+        "color": "#79E4EA"
+      },
+      {
+        "id": "06",
+        "name": "大模型推理与服务引擎",
+        "color": "#EF9FC4"
+      }
+    ],
+    "roadmap": [
+      {
+        "slug": "vector-add",
+        "title": "一行加法代码，芯片内部发生了什么？",
+        "domains": [
+          "01"
+        ],
+        "question": "算完了，核外为什么还读不到？",
+        "scene": "1 + 3 和 2 + 4 得到 4、6。跟着 01 号块，从输入槽走到写回口。",
+        "pause": "01:27　4 和 6 在哪一层？",
+        "article": "../articles/dist/vector-add.html",
+        "lab": "../lab/dist/index.html?learn=add&topic=vector-add"
+      },
+      {
+        "slug": "double-buffer",
+        "title": "芯片明明算得很快，为什么还要等？",
+        "domains": [
+          "03"
+        ],
+        "question": "写回还没结束，能先装下一块吗？",
+        "scene": "同一批六块，逐块串行用 54 格。增加一组槽，交替排到 29 格。",
+        "pause": "01:17　第 8.5 格，谁在读、谁在算、谁在写？",
+        "article": "../articles/dist/double-buffer.html",
+        "lab": "../lab/dist/index.html?learn=double&topic=double-buffer"
+      },
+      {
+        "slug": "matmul",
+        "title": "矩阵乘法为什么要切成小块？",
+        "domains": [
+          "03"
+        ],
+        "question": "把乘积项分成两轮，结果区会变小吗？",
+        "scene": "两轮共用同一个累加位置。先存 1，再加 6，左上角得到 7。",
+        "pause": "00:59　输入减半，为什么仍要 256 KiB？",
+        "article": "../articles/dist/matmul.html",
+        "lab": "../lab/dist/index.html?learn=matmul&topic=matmul"
+      },
+      {
+        "slug": "davinci",
+        "title": "达芬奇架构全景",
+        "domains": [
+          "01"
+        ],
+        "question": "一行加法怎样交给三枚核？",
+        "scene": "49,152 对数拆成六块，每块 8,192 对。每枚向量核接相邻两块。",
+        "pause": "00:43　第 4 块交给哪枚核？",
+        "article": "../articles/dist/ascend-npu.html",
+        "lab": "../lab/dist/index.html?learn=multicore&topic=ascend-npu"
+      },
+      {
+        "slug": "cube-vector",
+        "title": "Cube 和 Vector 的分工",
+        "domains": [
+          "01",
+          "03"
+        ],
+        "question": "矩阵乘出来的 4 为什么变成了 0？",
+        "scene": "跟住右上格。4 减去 6 变为 −2，经过 ReLU 才到 0。",
+        "pause": "01:26　同减 6，为什么右下格还能保留？",
+        "article": "../articles/dist/compute-units.html",
+        "lab": "../lab/dist/index.html?learn=cv&topic=compute-units"
+      },
+      {
+        "slug": "memory",
+        "title": "AI Core 内部存储层级",
+        "domains": [
+          "01"
+        ],
+        "question": "旁边有空位，结果为什么还装不下？",
+        "scene": "L0C 需要装 144 KiB，上限 128 KiB。两片各 8 KiB 留在红线外。",
+        "pause": "01:05　为什么不能把输入区空着的 80 KiB 借给 L0C？",
+        "article": "../articles/dist/memory-hierarchy.html",
+        "lab": "../lab/dist/index.html?learn=memory&topic=memory-hierarchy"
+      },
+      {
+        "slug": "fusion",
+        "title": "算子融合与 CV 直通：中间结果一定要写回显存吗？",
+        "domains": [
+          "02",
+          "03"
+        ],
+        "question": "中间结果一定要写回显存吗？",
+        "scene": "8,192 个半精度数占 16 KiB。把加法和 ReLU 放在一起，省去一次写和一次读。",
+        "pause": "00:51　少留 16 KiB，为什么少搬 32 KiB？",
+        "article": "../articles/dist/fusion.html",
+        "lab": "../lab/dist/index.html?learn=cv&topic=fusion"
+      },
+      {
+        "slug": "flash-attention",
+        "title": "FlashAttention：不存整张注意力表怎样算 Softmax？",
+        "domains": [
+          "03",
+          "06"
+        ],
+        "question": "只读半行，下一块的最大值更大怎么办？",
+        "scene": "最大值从 ln 2 升到 ln 4。旧分子和分母同时乘 1/2，合并后得到 [1, 4/3]。",
+        "pause": "01:17　最大值变了，旧分子和分母怎样换算？",
+        "article": "../articles/dist/flash-attention.html",
+        "lab": "../lab/dist/index.html?learn=kvcache&topic=flash-attention"
+      },
+      {
+        "slug": "ring-allreduce",
+        "title": "多卡通信与 Ring AllReduce",
+        "domains": [
+          "04",
+          "05"
+        ],
+        "question": "四张卡各算一份梯度，怎样都拿到完整的和？",
+        "scene": "沿环跟住 A 块的 5 → 14 → 27 → 28。前三轮累加，后三轮复制。",
+        "pause": "拟定 01:05　第 3 轮结束，哪张卡握有 A 的完整结果？",
+        "article": "../articles/dist/collectives.html",
+        "lab": "../lab/dist/index.html?learn=ring&topic=collectives"
+      },
+      {
+        "slug": "prefill-decode",
+        "title": "大模型推理：Prefill 与 Decode",
+        "domains": [
+          "06"
+        ],
+        "question": "第一个词元已经出来，缓存里有它吗？",
+        "scene": "从 1,024 个提示词元出发。每次把刚生成的词元送回模型，缓存才多一个位置。",
+        "pause": "拟定 01:17　选出第 3 个词元，缓存里有 1,026 还是 1,027 个位置？",
+        "article": "../articles/dist/inference-case.html",
+        "lab": "../lab/dist/index.html?learn=kvcache&topic=inference-case"
+      }
+    ]
+  },
+  {
+    "slug": "double-buffer",
+    "title": "芯片明明算得很快，为什么还要等？",
+    "short": "双缓冲",
+    "description": "一次向量加法只算 3 格，从读入到写回却花了 9 格。盯住第 8.5 格，看两排缓冲槽怎样让三块数据同时前进。全片按同一组教学刻度复算，实际收益需要在目标设备上测量。",
+    "theme": "#A99AF5",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "双缓冲"
+      ],
+      [
+        9.0,
+        "一块数据的九格时间"
+      ],
+      [
+        31.5,
+        "入口为什么停住？"
+      ],
+      [
+        58.5,
+        "两组槽交替"
+      ],
+      [
+        90.0,
+        "同样的六块数据"
+      ],
+      [
+        112.5,
+        "空间代价"
+      ]
+    ],
+    "domains": [
+      "03"
+    ],
+    "thumb": "double-buffer/thumb.webp",
+    "article": "../articles/dist/double-buffer.html",
+    "lab": "../lab/dist/index.html?learn=double&topic=double-buffer",
+    "quiz": {
+      "at": 77,
+      "question": "第 8.5 格，哪一块正在使用上排的两个输入槽？",
+      "choices": [
+        "1 号",
+        "2 号",
+        "3 号"
+      ],
+      "correct": 2,
+      "feedback": [
+        "1 号仍占着上排的输出槽，输入已用完。",
+        "2 号正在下排参与计算。",
+        "对，3 号和 1 号占用的是同排的不同槽。"
+      ],
+      "explanation": "1 号读 4 格、算 3 格，到第 7 格就用完了输入，写回持续到第 9 格。第 8 格开始搬入 3 号，正好复用 1 号空出的输入槽。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.067,
+        "text": "加法只算了 3 格。\n为什么第 9 格才拿到答案？",
+        "direction": "相机贴着金属入口向后拉，用同一枚 1 号块提出时差问题。格是教学时间单位。",
+        "narration": "有一块数据，加法本身三格就够了。怎么到了第九格，才拿到答案？"
+      },
+      {
+        "start": 4.067,
+        "end": 9.0,
+        "text": "把一轮向量加法分成六块。\n先跟着 1 号走。",
+        "direction": "从一枚输入槽放远到整条读写路径，六个块号沿同一基线排开。",
+        "narration": "把一轮向量加法分成六块。先跟着 1 号走。"
+      },
+      {
+        "start": 9.0,
+        "end": 13.733,
+        "text": "搬入单元 MTE2 读两份输入，\n先用掉 4 格。",
+        "direction": "刻度从 0 走到 4。输入 A 和 B 在入口后按比例装满，写回端保持空闲。",
+        "narration": "蓝色这一路叫 MTE2。它把两份输入搬进来，先花了四格。"
+      },
+      {
+        "start": 13.733,
+        "end": 17.833,
+        "text": "等两份输入到齐，\n向量单元 Vector 才能相加。",
+        "direction": "读入保留，计算阵列自一侧激活，结果位置开始填充。计算占 4 到 7 的三格。",
+        "narration": "等两份输入到齐，向量单元 Vector 才能相加。"
+      },
+      {
+        "start": 17.833,
+        "end": 22.5,
+        "text": "最后由 MTE3 把结果写回内存。\n这两格也得算进去。",
+        "direction": "输入用完释放，结果从另一端排出。时间尺保留 4、3、2 三段。",
+        "narration": "最后由 MTE3 把结果写回内存。这两格也得算进去。"
+      },
+      {
+        "start": 22.5,
+        "end": 26.533,
+        "text": "每次等写完才搬下一块，\n六块就要走 54 格。",
+        "direction": "从首块九格拉开到整条时间尺。六组阶梯按完成先后刻入，最后停在 54。",
+        "narration": "每次等写完才搬下一块，六块就要走 54 格。"
+      },
+      {
+        "start": 26.533,
+        "end": 31.5,
+        "text": "两次加法之间空了 6 格。\n这种闲置叫空泡，英文是 Bubble。",
+        "direction": "推近头两块。标出第 7 到第 13 格的计算空档，保留上方和下方占用。",
+        "narration": "看两段紫色计算之间的空档。单元能做计算，却没有下一块可以算。这段闲置就是空泡。"
+      },
+      {
+        "start": 31.5,
+        "end": 36.333,
+        "text": "趁着 1 号还在算，\n能先搬进 2 号吗？",
+        "direction": "镜头回到读入端。1 号仍在两处输入位，2 号抵近但没有写入。",
+        "narration": "趁着 1 号还在算，能先搬进 2 号吗？"
+      },
+      {
+        "start": 36.333,
+        "end": 40.1,
+        "text": "这里是核内的统一缓冲区 UB。\n两份输入、一份结果，各有位置。",
+        "direction": "沿 A、B 和结果区标出三个实体槽，计算阵列夹在输入与结果之间。",
+        "narration": "这里是核内的统一缓冲区 UB。两份输入、一份结果，各有位置。"
+      },
+      {
+        "start": 40.1,
+        "end": 44.8,
+        "text": "每一路只留一个槽，\n叫单缓冲，Single Buffer。",
+        "direction": "三处槽位保持不动。输入 1 号仍亮，入口的 2 号退回半步。",
+        "narration": "每一路只留一个槽，叫单缓冲，Single Buffer。"
+      },
+      {
+        "start": 44.8,
+        "end": 49.667,
+        "text": "1 号还要读这两份数。\n现在放进 2 号，会盖掉旧值。",
+        "direction": "入口再试一次。占用边沿转为暖红，在第一份数据读完之前关住通道。",
+        "narration": "两份输入还在被读取。此时覆盖它们，第一块就可能读到第二块的数。"
+      },
+      {
+        "start": 49.667,
+        "end": 53.6,
+        "text": "1 号算完，输入槽就腾出来了。\n写回时已经可以搬下一块。",
+        "direction": "经过第 7 格边界，两份 1 号输入消失。输出 1 号尚在写回，输入槽改为 2 号。",
+        "narration": "1 号算完，输入槽就腾出来了。写回时已经可以搬下一块。"
+      },
+      {
+        "start": 53.6,
+        "end": 58.5,
+        "text": "看，单缓冲也能同时读和写。\n只是这会儿计算还在等。",
+        "direction": "停在 8.5 格。搬入和写回分居两端，计算位置没有新输入。对比时不要把单缓冲等同于全串行。",
+        "narration": "输入和结果有各自的地址。即便只有一组槽，读写也有机会重叠。"
+      },
+      {
+        "start": 58.5,
+        "end": 63.2,
+        "text": "回到第 4 格。\n这次每一路都多留一个位置。",
+        "direction": "沿原时钟退到 4，第二组轨道从第一排下面移出并升平。",
+        "narration": "回到第 4 格。这次每一路都多留一个位置。"
+      },
+      {
+        "start": 63.2,
+        "end": 67.2,
+        "text": "上排还在算 1 号，\n下排就能接收 2 号。",
+        "direction": "两份输入各自分配。第 4 到第 7 格，下排填入四分之三，上排生成结果。",
+        "narration": "上排还在算 1 号，下排就能接收 2 号。"
+      },
+      {
+        "start": 67.2,
+        "end": 72.167,
+        "text": "两组槽这样轮流用，\n就叫双缓冲，Double Buffer。",
+        "direction": "上排输入释放，输出保留到第 9 格。下排输入到第 8 格才填满。",
+        "narration": "两组槽这样轮流用，就叫双缓冲，Double Buffer。"
+      },
+      {
+        "start": 72.167,
+        "end": 76.1,
+        "text": "2 号开始相加。\n1 号的结果还没写完。",
+        "direction": "经过第 8 格，计算切换到第二排，第一排的写回仍在继续。",
+        "narration": "2 号开始相加。1 号的结果还没写完。"
+      },
+      {
+        "start": 76.1,
+        "end": 81.233,
+        "text": "上排空出的两个输入槽，\n正好给 3 号用。",
+        "direction": "把相同机位锁在第 8.5 格。上排两输入为 3，结果为 1，下排计算 2。第 77 秒可直接暂停。",
+        "narration": "把画面停在第八格半。上排刚刚释放的两个输入位置，已经开始接第三块了。"
+      },
+      {
+        "start": 81.233,
+        "end": 85.933,
+        "text": "三个单元各忙一块。\n这样接力，就形成了流水线。",
+        "direction": "三路编号同时在位。读 3、算 2、写 1，直到第一块离开出口。",
+        "narration": "三个单元各忙一块。这样接力，就形成了流水线。"
+      },
+      {
+        "start": 85.933,
+        "end": 90.0,
+        "text": "2 号自己仍走了 9 格。\n缩短的是相邻两块的间隔。",
+        "direction": "推进至第 13 格。第 2 块完成，3 号已在算，4 号在读。",
+        "narration": "2 号自己仍走了 9 格。缩短的是相邻两块的间隔。"
+      },
+      {
+        "start": 90.0,
+        "end": 94.333,
+        "text": "现在让两种排程一起起跑。\n上面逐块串行，下面用双缓冲。",
+        "direction": "两组同长时间轴共用零点和尺度。每个颜色代表一个阶段，编号跟随块。",
+        "narration": "现在让两种排程一起起跑。上面逐块串行，下面用双缓冲。"
+      },
+      {
+        "start": 94.333,
+        "end": 98.4,
+        "text": "刚写完 1 号，\n下面的 2 号却已算了一格。",
+        "direction": "停在第 9 格。两边各完成一块，下面的第二段计算已从第 8 格开始。",
+        "narration": "刚写完 1 号，下面的 2 号却已算了一格。"
+      },
+      {
+        "start": 98.4,
+        "end": 103.667,
+        "text": "搬入最慢，要 4 格。\n下面也就每隔 4 格写完一块。",
+        "direction": "两把尺同步推进，读入端首尾相接。写回端点依次出现在 9、13、17、21、25。",
+        "narration": "搬入最慢，要 4 格。下面也就每隔 4 格写完一块。"
+      },
+      {
+        "start": 103.667,
+        "end": 107.767,
+        "text": "到第 29 格，下面已经写完六块。\n上面才写完三块。",
+        "direction": "游标停在第 29 格。上方的第 4 块刚搬入两格，下方六个写回终点完整保留。",
+        "narration": "到第 29 格，下面已经写完六块。上面才写完三块。"
+      },
+      {
+        "start": 107.767,
+        "end": 112.5,
+        "text": "上面一直到第 54 格才结束。\n这次少等了 25 格。",
+        "direction": "下方历史保持原位，上方继续直到第 54 格。差值直接量在同一把时间尺上。",
+        "narration": "同样六块，双缓冲在二十九格时收工，逐块串行还要再走二十五格。"
+      },
+      {
+        "start": 112.5,
+        "end": 116.633,
+        "text": "两边都只算了 18 格。\n让计算少闲着，要多留多少空间？",
+        "direction": "保持教学分母，显示计算忙时 18/54 与 18/29。机芯从两排收回到一排，准备量槽位。",
+        "narration": "六块数据，每块计算三格，一共还是十八格。放在两条时间尺里，忙碌的比例差了多少？"
+      },
+      {
+        "start": 116.633,
+        "end": 121.633,
+        "text": "假设每槽 16 KiB，\n一组输入和结果就占 48 KiB。",
+        "direction": "输入 A、输入 B、结果 C 三处逐一占用。每份 16 KiB，共三份。",
+        "narration": "假设每槽 16 KiB，一组输入和结果就占 48 KiB。"
+      },
+      {
+        "start": 121.633,
+        "end": 126.0,
+        "text": "三路都用双缓冲，\n两组就要 96 KiB。",
+        "direction": "第二排沿侧轨重新出现，每个位置与第一排相同。六份填满，读出总量。",
+        "narration": "三路都用双缓冲，两组就要 96 KiB。"
+      },
+      {
+        "start": 126.0,
+        "end": 129.967,
+        "text": "若只剩 64 KiB 可用，\n得缩小每块，或者换种排程。",
+        "direction": "前四个槽在预算内，另外两处变为警示色。短缺 32 KiB，64 KiB 是可用空间假设。",
+        "narration": "若只剩 64 KiB 可用，得缩小每块，或者换种排程。"
+      },
+      {
+        "start": 129.967,
+        "end": 135.0,
+        "text": "先看槽位能否放下，\n再看还有多少等待能省。",
+        "direction": "留住两组完整槽位。将耗时和空间各自对应到两种排程，收束在模型条件。",
+        "narration": "先算出槽位够不够，再找出最慢的工序。换到真机上，还得用实测确认收益。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "算例与条件",
+        "paragraphs": [
+          "以 Atlas A2 训练产品的向量加法为例。搬入、计算、写回分别由 MTE2、Vector、MTE3 负责。同一块的三步有先后约束，不同块可以在不同单元上同时推进。图中的空泡（Bubble）指本来能执行工作的一段流水因等待而闲置。"
+        ],
+        "links": []
+      },
+      {
+        "title": "复核时间线",
+        "paragraphs": [
+          "对同一块，两路输入都到齐才能计算，计算完才能写回。复用同一地址时，旧输入用完才能覆盖，旧结果搬出后才能写入新结果。参见 CANN 9.2.X《Intra-core Synchronization Overview》 图 1、表 1 和 Multi-pipeline synchronization。",
+          "单缓冲（Single Buffer）给每个队列分一块空间。若选择逐块串行调度，各阶段的时长直接相加。如果输入和输出占用不同地址，当前块算完后，下一块的搬入已有机会与当前块写回重叠。逐块串行只是便于比较的基线。参见昇腾社区《Ascend C 背后的魔法》技术分析第 2、3 节。",
+          "双缓冲（Double Buffer）让两个槽交替使用。当前块仍在计算时，搬入单元可以把下一块放进另一个槽。预先搬入改变了等待时间，每块仍须完成三步。参见 CANN 8.5.0《使能 DoubleBuffer》 图 1 至图 4 及正、反例中的三个 InitBuffer 调用。"
+        ],
+        "links": [
+          {
+            "title": "CANN 9.2.X《Intra-core Synchronization Overview》",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/920/API/ascendcopapi/docs/en/api/SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md"
+          },
+          {
+            "title": "《Ascend C 背后的魔法》",
+            "url": "https://www.hiascend.com/zh/developer/techArticles/20230807-1"
+          },
+          {
+            "title": "CANN 8.5.0《使能 DoubleBuffer》",
+            "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/850/opdevg/Ascendcopdevg/atlas_ascendc_best_practices_10_0033.html"
+          }
+        ]
+      },
+      {
+        "title": "复核空间与收益",
+        "paragraphs": [
+          "固定块大小，设每路输入和每路输出的一块各占 S 字节。两路输入和一路输出分别分配，单缓冲共需 3S，三个队列都双缓冲则需 6S。这里仅统计这三组槽的空间。若可用空间固定，常需缩小每块的大小。具体分配见 CANN《InitBuffer》 表 1，num 控制块数，len 以字节计，未按 32 字节对齐会向上补齐。",
+          "Atlas A2 对应的 2201 架构 UB 说明图 1 给出 48 个存储体，每个 128 行，每行 32 字节，合计 192 KiB。真实算子还可能需要临时空间，并发访问同一存储体也可能排队。",
+          "影片用统一的相对刻度比较两种调度。首块搬入、末块写回及最慢阶段都限制收益。刻度不代表硬件周期，实际加速取决于块数、搬运和计算比例、同步开销及资源竞争。"
+        ],
+        "links": [
+          {
+            "title": "CANN《InitBuffer》",
+            "url": "https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/800alpha003/apiref/ascendcopapi/atlasascendc_api_07_0110.html"
+          },
+          {
+            "title": "Atlas A2 对应的 2201 架构 UB 说明",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/920/programug/Ascendcopdevg/docs/en/guide/operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md"
+          }
+        ]
+      },
+      {
+        "title": "三种排程怎样复算",
+        "paragraphs": [
+          "用编号从 1 开始的六块。每块在第 s 格边界开始搬入。搬入区间为 [s, s+4)，计算为 [s+4, s+7)，写回为 [s+7, s+9)。输入槽在计算结束后释放，结果槽在写回结束后释放。同种单元一次只处理一块。",
+          "排程 单缓冲，逐块串行基线　·　各块开始搬入的时点 0、9、18、27、36、45　·　最后一次写回结束 54",
+          "排程 单缓冲，允许独立输入和输出重叠读写　·　各块开始搬入的时点 0、7、14、21、28、35　·　最后一次写回结束 44",
+          "排程 每个队列都双缓冲，交替使用　·　各块开始搬入的时点 0、4、8、12、16、20　·　最后一次写回结束 29",
+          "在 [8, 9) 这段时间内，双缓冲的三个单元分别搬入第 3 块、计算第 2 块、写回第 1 块。第 3 块复用第 1 块腾出的输入槽，尚在写回的结果仍占着另一个地址。第一个结果在第 9 格末才出现，后五块每隔 4 格出来一块，9 + 5 × 4 = 29。片中 25 格的差距以逐块串行为参照。如果改用能重叠读写的单缓冲排程作参照，差距就是 15 格。",
+          "每个输入槽与结果槽都固定为 16 KiB，仅三路各一槽就需 48 KiB，三路各两槽共需 96 KiB。片中假设只剩 64 KiB 可用，用于演示多出 32 KiB 的情形。产品的总量、编译器预留和算子可用量含义不同，参见 2201 存储单元说明。"
+        ],
+        "links": [
+          {
+            "title": "2201 存储单元说明",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.html#存储单元"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "matmul",
+    "title": "矩阵乘法为什么要切成小块？",
+    "short": "矩阵分块",
+    "description": "一张结果表需要 256 KiB。把乘法分成两轮，每轮只做一半，怎么还是装不下？从左上角的 7 开始，先切乘积项，再切行与列。顺着数据走进矩阵核，看看第一轮留下的 1 在哪儿等到第二轮的 6。容量按单份累加值计算，镜头时长与布局仅作教学示意。",
+    "theme": "#58DCC1",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "一行遇到一列"
+      ],
+      [
+        22.5,
+        "保住左上角的 7"
+      ],
+      [
+        36.0,
+        "一张表有多大？"
+      ],
+      [
+        49.5,
+        "先切哪一边？"
+      ],
+      [
+        76.5,
+        "两轮共用一个位置"
+      ],
+      [
+        117.0,
+        "把四块拼回去"
+      ]
+    ],
+    "domains": [
+      "03"
+    ],
+    "thumb": "matmul/thumb.webp",
+    "article": "../articles/dist/matmul.html",
+    "lab": "../lab/dist/index.html?learn=matmul&topic=matmul",
+    "quiz": {
+      "at": 59,
+      "question": "只把公共维度 K 从 64 切到 32，一轮还要给累加结果留多少空间？",
+      "choices": [
+        "256 KiB",
+        "128 KiB",
+        "64 KiB"
+      ],
+      "correct": 0,
+      "feedback": [
+        "对，每一轮都要更新同样多的结果格。",
+        "K 减半会缩小输入，结果的行数和列数都没变。",
+        "把结果的长和宽同时减半才会得到这个数。"
+      ],
+      "explanation": "L0C 要留住 256 × 256 个 FP32 数，每个 4 字节，共 262,144 字节。除以 1,024 得 256 KiB。切 K 只改变每轮累加几项。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.1,
+        "text": "输入和权重相乘\n先猜猜，左上角填几？",
+        "direction": "两张数表沿两条方向相交。蓝色第一行和铜色第一列伸向同一个问号，随后停稳。",
+        "narration": "神经网络里，输入表要和权重表相乘。先猜猜，左上角该填几？"
+      },
+      {
+        "start": 4.1,
+        "end": 8.7,
+        "text": "把第一行和第一列配起来\n先取两个开头的数",
+        "direction": "把 1 和 1 提到各自的轨道。两枚字沿相交的准线落到算式，留下第一个乘积 1。",
+        "narration": "取第一行，配第一列。开头都是 1，乘起来是 1。"
+      },
+      {
+        "start": 8.7,
+        "end": 13.367,
+        "text": "各往前走一格\n这次，2 配上了 3",
+        "direction": "行上右移，列上向下移。两个数先后抵达第二项，算出 6。第一项留在原位。",
+        "narration": "一边向右走，一边向下走。现在，2 乘 3 得到 6。"
+      },
+      {
+        "start": 13.367,
+        "end": 17.7,
+        "text": "把两个乘积相加\n答案就落在行和列的交点",
+        "direction": "两行乘积并作 1 + 6，出现的 7 飞入绿色方阵的第一格，确认它在第一行第一列。",
+        "narration": "两个乘积相加，1 加 6 得到 7，正好落在左上角。"
+      },
+      {
+        "start": 17.7,
+        "end": 22.5,
+        "text": "换一行，或是换一列\n就能算完这张表",
+        "direction": "依次选中右上、左下、右下，按输入实数重算 4、15 和 10。收束回左上角。",
+        "narration": "换一次行或者列，就能依次填出右上、左下和右下三格。"
+      },
+      {
+        "start": 22.5,
+        "end": 27.267,
+        "text": "把刚才两对数隔开\n每对后面各补 31 对零",
+        "direction": "把第一行与第一列的两组非零项拆出。每组向后依次延伸 31 道等距刻痕，每道表示一对零。",
+        "narration": "想把例子放大一点，又保住刚才的答案，可以在每一对数后都补上 31 对零。"
+      },
+      {
+        "start": 27.267,
+        "end": 31.267,
+        "text": "每格现在算 64 对，记作 K\n多出来的项，乘积全是零",
+        "direction": "沿两段各 32 对读数。第 1、33 对贡献 1 与 6，再次得到 7。补零只用作教学构造。",
+        "narration": "每格要配对的个数叫 K。现在 K 是 64，只有第 1 对和第 33 对会影响左上角。"
+      },
+      {
+        "start": 31.267,
+        "end": 36.0,
+        "text": "再添些行和列\n原来的四个数还在左上角",
+        "direction": "从左上四格展开两张输入和结果平面。蓝、铜两面沿公共维度竖起，绿色底面扩成 256 行 256 列。",
+        "narration": "再给左表增加行、右表增加列。结果变成 256 行 256 列，最初的四格还在左上角。"
+      },
+      {
+        "start": 36.0,
+        "end": 40.233,
+        "text": "累加用 32 位浮点数 FP32\n每一格要存 4 字节",
+        "direction": "放大代表一格的矩形，拆成四字节，乘 65,536，得 262,144 字节。",
+        "narration": "我们用 FP32 存累加值，每格四个字节。六万五千五百三十六格，一共要二十六万二千一百四十四字节。"
+      },
+      {
+        "start": 40.233,
+        "end": 44.733,
+        "text": "存累加值的地方叫 L0C\n在 910B 上，整张表只能塞进一半",
+        "direction": "把需求换算成 256 KiB，标出每 KiB 的字节数。量尺在 128 KiB 处由青转红。见技术资料的代际差异。",
+        "narration": "换算一下，是 256 KiB。存放累加值的 L0C，在 910B 上只有 128 KiB。"
+      },
+      {
+        "start": 44.733,
+        "end": 49.5,
+        "text": "换成 950DT\n一份刚好放满，没有多余的空间",
+        "direction": "第二把同尺度量尺移入。两项需求同长，终点分别落在上限之外和上限处。",
+        "narration": "在 950DT 上，一份刚好放满。这只说明单份的容量够用。"
+      },
+      {
+        "start": 49.5,
+        "end": 53.767,
+        "text": "回到 910B。把 K 分成两段\n每轮只算 32 对，能装下吗？",
+        "direction": "蓝、铜输入面沿公共方向分成两层。单独取前段，暂不改变结果底面的大小。",
+        "narration": "回到 910B。沿 K 分两轮，每轮只取 32 对数，能不能解决问题？"
+      },
+      {
+        "start": 53.767,
+        "end": 58.033,
+        "text": "输入用 16 位浮点数 FP16\n这一轮，两边各取 16 KiB",
+        "direction": "只投影首层到整个结果面，显示 A、B 各自形状和单轮空间。",
+        "narration": "假设输入用 FP16，每个数两字节。切短 K 后，两边每轮各用 16 KiB。"
+      },
+      {
+        "start": 58.033,
+        "end": 63.133,
+        "text": "第二轮还要加回这些格子\n一格都不能撤掉",
+        "direction": "两面切到后 32 对，第二批贡献仍覆盖同一片 256 × 256 区域。需求停在 256 KiB。",
+        "narration": "但每一个格子都要留住第一轮的和。结果表一格没少，仍然要 256 KiB。"
+      },
+      {
+        "start": 63.133,
+        "end": 67.267,
+        "text": "换个方向，从行和列下刀\n一次只算左上这一块",
+        "direction": "从同一平面切出四块，横向、纵向的输入都跟着收短。把左上第 1 块向前托出。",
+        "narration": "试试直接把结果的行和列各切一半。现在只做左上块，对应的输入也跟着缩小。"
+      },
+      {
+        "start": 67.267,
+        "end": 72.3,
+        "text": "边长减半，格数只剩四分之一\n这回能放下了",
+        "direction": "第 1 块的 128 × 128 格按 FP32 占 64 KiB。保留 910B 的原容量刻线，直观比较。",
+        "narration": "一块 128 行、128 列，占 64 KiB。原来的累加区足够容纳它。"
+      },
+      {
+        "start": 72.3,
+        "end": 76.5,
+        "text": "每次取多少行、多少列、多少项\n这就是分块，英文叫 Tiling",
+        "direction": "两片输入各取 8 KiB，与一片 64 KiB 的结果对应。相机推进，输入层抬离结果底面。",
+        "narration": "这样安排每次处理的行数、列数和乘积项数，就叫分块，也叫 Tiling。"
+      },
+      {
+        "start": 76.5,
+        "end": 80.8,
+        "text": "跟着左上这块进矩阵核\n从全局内存 GM 取前 32 对",
+        "direction": "从数学平面切进实体双轨。两路输入分别携带首轮左上样本 1 和 1。",
+        "narration": "我们跟第 1 块走，看看每格前 32 对数怎样从全局内存进入矩阵核。"
+      },
+      {
+        "start": 80.8,
+        "end": 85.233,
+        "text": "搬入单元 MTE2 先把两路输入\n送进片上的暂存区 L1",
+        "direction": "蓝色与铜色数据沿各自的进料轨道进入 L1，数字到站停稳。",
+        "narration": "搬入单元 MTE2 先把两路输入，送进片上的暂存区 L1。"
+      },
+      {
+        "start": 85.233,
+        "end": 90.067,
+        "text": "接着，搬运单元 MTE1 分送\n左表进 L0A，右表进 L0B",
+        "direction": "沿两条输入通道走向操作数缓冲。每侧取一片 8 KiB 的数据，标记保持一致。",
+        "narration": "接着，搬运单元 MTE1 分送，左表进 L0A，右表进 L0B。"
+      },
+      {
+        "start": 90.067,
+        "end": 94.167,
+        "text": "矩阵乘加单元 Cube\n从这两处读数，把对应的数相乘",
+        "direction": "输入块向阵列汇合，镜头靠近，乘加阵列沿数据到达顺序激活。",
+        "narration": "矩阵乘加单元 Cube，从这两处读数，把对应的数相乘。"
+      },
+      {
+        "start": 94.167,
+        "end": 99.0,
+        "text": "只看左上格。前 32 对里\n只有第一对贡献了 1",
+        "direction": "首轮的 1 落进 L0C。镜头在这里减速，留出稳定读数，准备进入 99 秒跳转点。",
+        "narration": "看左上格，第一段只有 1 乘 1 这一项非零。先把 1 存起来。"
+      },
+      {
+        "start": 99.0,
+        "end": 103.367,
+        "text": "这个 1 先留在 L0C\n后 32 对沿原路进来",
+        "direction": "99 秒仍显示 L0C 的 1。两路重新装入 2 和 3，沿 GM、L1 和 L0A、L0B 进入第二轮。",
+        "narration": "把这个 1 留在 L0C。另一段输入，沿着刚才的路线再走一遍。"
+      },
+      {
+        "start": 103.367,
+        "end": 108.2,
+        "text": "第二轮又算出 6\n加上留下的 1，正好是 7",
+        "direction": "Cube 计算 2 × 3，6 到达原来的 1 后，槽内数字才变成 7。",
+        "narration": "第二段的 2 乘 3 得 6。加上原来的 1，左上格变成 7。"
+      },
+      {
+        "start": 108.2,
+        "end": 112.267,
+        "text": "这一块的两轮都完成了\n现在轮到写回单元 FixPipe",
+        "direction": "沿原位的 7 移向搬出通道。镜头转向 FixPipe，尚未写回的全局目标仍留空。",
+        "narration": "整块都算完两轮，才交给写回单元 FixPipe。"
+      },
+      {
+        "start": 112.267,
+        "end": 117.0,
+        "text": "第 1 块写回全局内存\n7 回到整张表的左上角",
+        "direction": "有编号的输出沿 FixPipe 离开 L0C。载体到达才显示目标格里的 7。",
+        "narration": "它把这一块写回全局内存，7 也就回到了原来的位置。"
+      },
+      {
+        "start": 117.0,
+        "end": 121.233,
+        "text": "右上块还用刚才那些行\n这次要配右边的列",
+        "direction": "镜头回到竖起的输入与结果平面。上半行保持，右表的选区换到右半列，分两次填第 2 块。",
+        "narration": "右上块还用刚才那些行，这次要配右边的列。"
+      },
+      {
+        "start": 121.233,
+        "end": 126.2,
+        "text": "再取下面的行\n配上左右两组列，四块就齐了",
+        "direction": "依次选择第 3、4 块，每块先收一层输入，再叠第二层。完成的区域保持可见。",
+        "narration": "再取下面的行，配上左右两组列，四块就齐了。"
+      },
+      {
+        "start": 126.2,
+        "end": 130.5,
+        "text": "切 K，每轮读的输入少了\n切行列，同时存的结果才少了",
+        "direction": "同一组三面依次突出输入的深度和结果的面积。切 K 时底面不动，切行列后只取四分之一。",
+        "narration": "切 K，每轮搬入的输入更少。切行列，需要同时存放的结果更少。"
+      },
+      {
+        "start": 130.5,
+        "end": 135.0,
+        "text": "拉近看第一格\n还是最初手算的那个 7",
+        "direction": "俯视合拢，结果平面展开到最初的四个样本。左上 7 和两项贡献一起停稳。",
+        "narration": "把四块拼起来，左上角还是我们开始手算的那个 7。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "从左上角验算",
+        "paragraphs": [
+          "输入为 A = [[1, 2], [3, 4]]，权重为 B = [[1, 2], [3, 1]]。第一行乘第一列得 1 × 1 + 2 × 3 = 7。另三格的值分别是 1 × 2 + 2 × 1 = 4、3 × 1 + 4 × 3 = 15、3 × 2 + 4 × 1 = 10。",
+          "片中给 A 每一列后补 31 列零，同时给 B 每一行后补 31 行零。沿公共维度，从 1 开始编号的有效项落在 1 和 33。每轮取 32 对数，第一轮对左上四格的贡献为 [[1, 2], [3, 6]]，第二轮为 [[6, 2], [12, 4]]。两轮相加，仍为 [[7, 4], [15, 10]]。此后再给 A 增加行、给 B 增加列，不改变这四个数。补零只为解释部分和，工程中无需刻意添加这样的零。"
+        ],
+        "links": []
+      },
+      {
+        "title": "三块空间要分开算",
+        "paragraphs": [
+          "对于一个占据 m 行、n 列的结果块，每轮沿公共维度取 k 对输入元素来计算每一格。固定输入为 FP16（每数 2 字节）、累加为 FP32（每数 4 字节），一次仅在各自缓冲中保留一份。下面各组边长均是 16 的倍数，无需为分形再补齐。1 KiB 等于 1024 字节。",
+          "每轮 m × n × k 256 × 256 × 64　·　左输入 L0A，2mk 字节 32 KiB　·　右输入 L0B，2kn 字节 32 KiB　·　累加块 L0C，4mn 字节 256 KiB",
+          "每轮 m × n × k 256 × 256 × 32　·　左输入 L0A，2mk 字节 16 KiB　·　右输入 L0B，2kn 字节 16 KiB　·　累加块 L0C，4mn 字节 256 KiB",
+          "每轮 m × n × k 128 × 256 × 64　·　左输入 L0A，2mk 字节 16 KiB　·　右输入 L0B，2kn 字节 32 KiB　·　累加块 L0C，4mn 字节 128 KiB",
+          "每轮 m × n × k 128 × 128 × 64　·　左输入 L0A，2mk 字节 16 KiB　·　右输入 L0B，2kn 字节 16 KiB　·　累加块 L0C，4mn 字节 64 KiB",
+          "每轮 m × n × k 128 × 128 × 32　·　左输入 L0A，2mk 字节 8 KiB　·　右输入 L0B，2kn 字节 8 KiB　·　累加块 L0C，4mn 字节 64 KiB",
+          "例如 256 × 256 × 4 = 262,144 字节，单份恰占 256 KiB。若只把每轮的乘积项减半，下一轮还要加回同样多的格子，结果占用保持不变。把结果分成四块 128 × 128，依次算完一块再写回，每次只需 64 KiB 的累加空间。这里的尺寸是教学选择，计算方法可对照 CANN 商用版 8.5.0 静态 Tiling 示例的三条容量约束。"
+        ],
+        "links": [
+          {
+            "title": "CANN 商用版 8.5.0 静态 Tiling 示例的三条容量约束",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/canncommercial/850/opdevg/Ascendcopdevg/atlas_ascendc_best_practices_10_10011.html"
+          }
+        ]
+      },
+      {
+        "title": "代际差异",
+        "paragraphs": [
+          "下表是每个矩阵核的物理总容量。产品对应关系见华为 Ascend Product Overview 表 1，容量另可交叉查验 CANN 9.1.X 的 TASSIGN，Form 2 容量表 的 Mat、Left、Right、Acc 四行。",
+          "示例产品与架构 Atlas A2 系列，Ascend 910B，2201　·　L1 512 KiB　·　L0A 64 KiB　·　L0B 64 KiB　·　L0C 128 KiB　·　单个 256 × 256 FP32 累加块 超出 128 KiB",
+          "示例产品与架构 Ascend 950PR / 950DT，3510　·　L1 512 KiB　·　L0A 64 KiB　·　L0B 64 KiB　·　L0C 256 KiB　·　单个 256 × 256 FP32 累加块 从零偏移起恰好放下",
+          "容量判断仅针对单份累加块。若为同样大小的两个结果块做双缓冲，需重新核算占用。采用不同数据类型、分形补齐、地址偏移、框架预留或更多暂存副本，都可能改变实际可用空间或需求。通过这一项检查不能保证完整算子可以执行，也不能推出哪种分块更快。这里所称 Atlas A2 不包括架构版本 3002 的 Atlas 200I/500 A2 推理产品。"
+        ],
+        "links": [
+          {
+            "title": "Ascend Product Overview 表 1",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/Glossary/productform/hardwaredesc_0001.html"
+          },
+          {
+            "title": "CANN 9.1.X 的 TASSIGN，Form 2 容量表",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/910/compiler/ptoisa/docs/isa/TASSIGN.md"
+          },
+          {
+            "title": "Atlas A2 系列，Ascend 910B，2201",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.html#存储单元"
+          },
+          {
+            "title": "Ascend 950PR / 950DT，3510",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.html#存储单元"
+          }
+        ]
+      },
+      {
+        "title": "数据路线与模型边界",
+        "paragraphs": [
+          "从全局内存 GM 取两路输入，经过搬入单元 MTE2 到片上暂存区 L1，再由 MTE1 把左右操作数分别送至 L0A、L0B。可查 CANN 9.2.X 矩阵计算编程，基本步骤与内存分配 和 Ascend C 数据搬运功能表 1。",
+          "Cube 是矩阵乘加单元。初次从零开始，后续沿公共维度 K 取下一段，把乘积加进 L0C 的同一块部分和。M 或 N 的不同分块对应不同结果区域。参见 矩阵乘法基础知识，数据分块、Mmad 与矩阵类型表 和 asc_mmad 的容量、补齐与同步约束。",
+          "一块结果算完后，通过 Fixpipe 从 L0C 写回 GM。该单元还可按配置随路转换格式或做量化等操作。Fixpipe Buffer 保存的是部分操作所需的参数，整块乘积无需装入该参数区。参见 矩阵搬出总体说明，图 1 与图 2。",
+          "这是两代架构都可见的一条逻辑路线。2201 还有 GM 直接到 L0A 或 L0B 的可选路径。3510 移除了这两条直达路径，增加了 L0C 到向量核统一缓冲区 UB 的单向路径。详见 两代数据通路对照，图 1 与图 2。",
+          "小矩阵用于解释行列配对与部分和。图中格子数量、相对位置、线长及动作时长仅帮助跟踪数据，省略缓存命中、分形排布、流水同步和底层指令调度。没有在真实芯片上测量性能。Ascend C 在线开发版会随仓库更新，复核特定部署需匹配对应版本的 CANN 文档。"
+        ],
+        "links": [
+          {
+            "title": "CANN 9.2.X 矩阵计算编程，基本步骤与内存分配",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/920/programug/Ascendcopdevg/docs/en/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cube_matrix_computation.md"
+          },
+          {
+            "title": "Ascend C 数据搬运功能表 1",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/data_move_guide/overview/data_path.html#数据通路与搬运流水"
+          },
+          {
+            "title": "矩阵乘法基础知识，数据分块",
+            "url": "https://asc.gitcode.com/guide/operator_practice/simd_operator_impl/matrix_advanced_api/basics.html#数据分块（Tiling）"
+          },
+          {
+            "title": "Mmad 与矩阵类型表",
+            "url": "https://asc.gitcode.com/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cube_matrix_computation.html#矩阵计算"
+          },
+          {
+            "title": "asc_mmad 的容量、补齐与同步约束",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.html#约束说明"
+          },
+          {
+            "title": "矩阵搬出总体说明，图 1 与图 2",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/cube_datamove/cube_compute_store/cube_compute_store_overall_description.html"
+          },
+          {
+            "title": "两代数据通路对照，图 1 与图 2",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/data_move_guide/overview/data_path.html#AI-Core硬件架构与存储单元"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "davinci",
+    "title": "达芬奇架构全景",
+    "short": "达芬奇架构全景",
+    "description": "做 49,152 次加法，芯片里哪种核可以不接活？沿一枚芯片逐层放大，看三枚向量核各领两块数据。跟进第 1 块，再换成矩阵乘法，观察另一种核何时接手。以昇腾 Atlas A2 训练产品为例，核的选取和硬件布局均为教学示意。",
+    "theme": "#79E4EA",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "达芬奇架构全景"
+      ],
+      [
+        13.5,
+        "掀开封装"
+      ],
+      [
+        22.5,
+        "六块数据，谁来算？"
+      ],
+      [
+        49.5,
+        "走进 0 号核"
+      ],
+      [
+        72.0,
+        "两路输入，一路结果"
+      ],
+      [
+        94.5,
+        "换一项任务"
+      ],
+      [
+        112.5,
+        "六块各归其位"
+      ]
+    ],
+    "domains": [
+      "01"
+    ],
+    "thumb": "davinci/thumb.webp",
+    "article": "../articles/dist/ascend-npu.html",
+    "lab": "../lab/dist/index.html?learn=multicore&topic=ascend-npu",
+    "quiz": {
+      "at": 43,
+      "question": "数据块从 1 开始编号。第 4 块交给哪枚向量核？",
+      "choices": [
+        "0 号核",
+        "1 号核",
+        "2 号核"
+      ],
+      "correct": 1,
+      "feedback": [
+        "0 号核领到最前面的两块。",
+        "对，沿着金色刻度能找到第 3、4 块。",
+        "2 号核负责最后两块。"
+      ],
+      "explanation": "6 块分给 3 枚核，每核领相邻的 2 块。核号从 0 开始，依次是 0 号领 1、2，1 号领 3、4，2 号领 5、6。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.0,
+        "text": "做这么多次加法，哪一片电路\n可以一次也不用？",
+        "direction": "从低照度封装进入。先让观众看清芯片，再在空处标出 49,152 对数。",
+        "narration": "有四万九千一百五十二对数要相加。哪些电路可以一次也不用？"
+      },
+      {
+        "start": 4.0,
+        "end": 8.8,
+        "text": "两排数上下对齐\n同一列的数才相加",
+        "direction": "第一排蓝色，第二排橙色。以第一集的开头两列为例，4 与 6 在各自列下方落定。",
+        "narration": "两排数上下对齐，同一列的数才相加。"
+      },
+      {
+        "start": 8.8,
+        "end": 13.5,
+        "text": "把两排一起切成六块\n每块有 8,192 对数",
+        "direction": "沿封装下缘展开一把数轴，五道刻痕切分六段，编号按次序就位。",
+        "narration": "把两排在相同的位置切开，一共六块，每一块有八千一百九十二对数。"
+      },
+      {
+        "start": 13.5,
+        "end": 18.233,
+        "text": "两排数先放在核外\n这里用的是高带宽内存 HBM",
+        "direction": "靠近右前方的内存堆栈。顶层抬起时，引线仍指向同一片。",
+        "narration": "两排数先放在核外，这里用的是高带宽内存 HBM。"
+      },
+      {
+        "start": 18.233,
+        "end": 22.5,
+        "text": "旁边的计算晶片上\n藏着两种做不同工作的核",
+        "direction": "视线沿晶片边缘上升到俯视。保持三排中相同器件的位置和方向。",
+        "narration": "旁边的计算晶片上，藏着两种做不同工作的核。"
+      },
+      {
+        "start": 22.5,
+        "end": 26.667,
+        "text": "昇腾采用达芬奇架构\n先放大一组计算核心 AI Core",
+        "direction": "近俯视接入更细的功能图，框角沿第一组滑入。图中只选三组示意，见技术资料第一节。",
+        "narration": "昇腾采用达芬奇架构。我们在这幅局部示意图里放大一组计算核心，叫 AI Core。"
+      },
+      {
+        "start": 26.667,
+        "end": 31.3,
+        "text": "左边的方阵擅长矩阵乘法\n它在矩阵核 AIC 里",
+        "direction": "左侧方阵从陶瓷托架上抬起，保留旁边两个条状单元作为大小参照。",
+        "narration": "左边的方阵擅长矩阵乘法，它在矩阵核 AIC 里。"
+      },
+      {
+        "start": 31.3,
+        "end": 36.3,
+        "text": "旁边两枚是向量核 AIV\n一排数做相同运算，正适合它们",
+        "direction": "光从方阵移向相邻两枚长条阵列。只用一个标注共指两枚向量核。",
+        "narration": "看旁边的两个条状阵列。每一个都属于一枚向量核，简称 AIV。"
+      },
+      {
+        "start": 36.3,
+        "end": 40.0,
+        "text": "这次只做加法。假设调度器\n安排三枚向量核来算",
+        "direction": "镜头退到可以分清三排的位置。每排最右一枚逐次亮起，左侧方阵沉入低照度。",
+        "narration": "这个任务只需要做加法。假如调度器安排三个向量核，它们怎样分这六块数据呢？"
+      },
+      {
+        "start": 40.0,
+        "end": 45.167,
+        "text": "每个核领相邻的两块\n各算 16,384 对，互不重叠",
+        "direction": "同一把六段尺依次分成三对，与三处接点相连。第 43 秒停稳，可读出 0、1、2 号核的分工。",
+        "narration": "每个核领相邻的两块，各算一万六千三百八十四对。"
+      },
+      {
+        "start": 45.167,
+        "end": 49.5,
+        "text": "跟着第 1 块走\n看看 0 号核怎样处理它",
+        "direction": "保留第一条引线的起点，撤去另外两条。揭开连线层，推入真实嵌入的 0 号核内部模型。",
+        "narration": "跟着第 1 块走，看看 0 号核怎样处理它。"
+      },
+      {
+        "start": 49.5,
+        "end": 53.567,
+        "text": "这里有搬运的，也有计算的\n谁告诉它们从哪里开始？",
+        "direction": "匹配上一镜的方向和器件坐标进入核内，沿线转向左后方的控制部件。",
+        "narration": "这里有搬运的，也有计算的，谁告诉它们从哪里开始？"
+      },
+      {
+        "start": 53.567,
+        "end": 58.767,
+        "text": "每个核都有自己的标量单元\n叫 Scalar，负责算地址、管循环",
+        "direction": "相机在控制部件旁减速，第一块的起止下标贴合控制单元出现。",
+        "narration": "每枚核里都有自己的标量单元 Scalar。它能计算要读的位置，也能控制循环。"
+      },
+      {
+        "start": 58.767,
+        "end": 62.867,
+        "text": "它发出指令\n让搬入单元 MTE2 去取数",
+        "direction": "金色指令从 Scalar 沿短支路抵达 MTE2，随后控制区收暗。",
+        "narration": "它先发出搬入指令，让搬运单元 MTE2 把两份输入取来。"
+      },
+      {
+        "start": 62.867,
+        "end": 67.9,
+        "text": "第 1 块有两路输入\n沿着各自的通道往里走",
+        "direction": "跟拍第 1 块。蓝色 A 的开头是 1、2，橙色 B 的开头是 3、4。",
+        "narration": "跟着第一块走。蓝色的一排从 1、2 开始，橙色的一排从 3、4 开始。"
+      },
+      {
+        "start": 67.9,
+        "end": 72.0,
+        "text": "数据落在统一缓冲区 UB\n还有一处空位，留给答案",
+        "direction": "两处输入区依次填满，第三处保持空白。移动机位时各自的数字仍贴在存储面上。",
+        "narration": "数据落在统一缓冲区 UB，还有一处空位，留给答案。"
+      },
+      {
+        "start": 72.0,
+        "end": 76.167,
+        "text": "等两路都到齐\n向量计算单元 Vector 才来取数",
+        "direction": "从两处读出样本，往同一个计算阵列移动。每对数在同一路相遇。",
+        "narration": "等两路都到齐，向量计算单元 Vector 才来取数。"
+      },
+      {
+        "start": 76.167,
+        "end": 81.133,
+        "text": "第一对和第二对互不依赖\n可以同时算出答案",
+        "direction": "两条通道同时给出 1 加 3 和 2 加 4 的答案。数字落在各自的结果端。",
+        "narration": "两对数可以一起算。1 加 3 得到 4，同时，2 加 4 得到 6。"
+      },
+      {
+        "start": 81.133,
+        "end": 85.233,
+        "text": "还记得那处空位吗？\n现在轮到它接住 4 和 6",
+        "direction": "顺着写回轨，4 和 6 返回同一块 UB 的结果区。",
+        "narration": "还记得统一缓冲区里的那个空位吗？4 和 6 就是先写在这里。"
+      },
+      {
+        "start": 85.233,
+        "end": 89.8,
+        "text": "搬出单元 MTE3 接着把结果\n送回全局内存",
+        "direction": "绿色结果离开 UB，经过 MTE3 回到核外。离开之后原输出区即可复用。",
+        "narration": "接下来由搬出单元 MTE3 把这一整块结果写回全局内存。"
+      },
+      {
+        "start": 89.8,
+        "end": 94.5,
+        "text": "接下来是第 2 块\n同一个核从下标 8,192 继续",
+        "direction": "退回全景，缩时演示同一批部件再做一次。下标范围接到 16,383。",
+        "narration": "第一块用到下标 8191，第二块从 8192 开始，再走一遍相同的路。"
+      },
+      {
+        "start": 94.5,
+        "end": 98.6,
+        "text": "刚才没接活的矩阵核\n换成两张数表相乘，就轮到它了",
+        "direction": "另起独立矩阵乘法例子。紫色阵列拆开，取出需要演示的行和列。",
+        "narration": "刚才没接活的矩阵核，换成两张数表相乘，就轮到它了。"
+      },
+      {
+        "start": 98.6,
+        "end": 103.3,
+        "text": "矩阵核里的乘加单元叫 Cube\n先看左上格的第一对数",
+        "direction": "蓝色第一行与橙色第一列第一项配对。1 乘 1，局部结果 1 留在左上位置。",
+        "narration": "矩阵核里的 Cube 擅长乘加。第一项是 1 乘 1，先把这个 1 留在左上角。"
+      },
+      {
+        "start": 103.3,
+        "end": 108.333,
+        "text": "第二对相乘得到 6\n把它加进刚才那一格",
+        "direction": "2 与 3 向同一位置汇入。左上角由 1 变为 7，保留该位置作为下一镜的起点。",
+        "narration": "第二项是 2 乘 3 得到 6。再加上刚才留下的 1，左上角就是 7。"
+      },
+      {
+        "start": 108.333,
+        "end": 112.5,
+        "text": "这就是乘加\n每对数的乘积，都算进同一个答案",
+        "direction": "左上格的 7 从原位沿真实通道抵达输出边条。完整算式停留。",
+        "narration": "这就是乘加，每对数的乘积，都算进同一个答案。"
+      },
+      {
+        "start": 112.5,
+        "end": 116.767,
+        "text": "回到刚才的加法。三枚向量核\n还可以共享二级缓存 L2",
+        "direction": "回到相同顺序的三排。缓存条带选中一处数据，准备满足读取请求。",
+        "narration": "回到原来的加法任务。几个计算核都可以访问二级缓存 L2。"
+      },
+      {
+        "start": 116.767,
+        "end": 121.0,
+        "text": "如果要的数还在这里\n就能省下这次高带宽内存读取",
+        "direction": "请求落在已驻留的位置，沿连接返回。仅演示一次命中。",
+        "narration": "如果请求的数据还留在缓存里，芯片就不用为这次读取再去访问高带宽内存。"
+      },
+      {
+        "start": 121.0,
+        "end": 125.867,
+        "text": "每个核把答案写回自己的位置\n三段不用再相加",
+        "direction": "三对段号对应原来的分工。先把三段写回，再合成开头那一把连续的尺。",
+        "narration": "前两个块、中间两个块、最后两个块各自写回原位置，不用再把三段结果相加。"
+      },
+      {
+        "start": 125.867,
+        "end": 130.867,
+        "text": "这样就算完了全部 49,152 对\n每一对都只算了一次",
+        "direction": "从同一俯视方向切回晶片，核、盖板和固定件先后复位，数量等式逐项合拢。",
+        "narration": "三个核，每个核两块，每块 8192 对。正好算完 49,152 对。"
+      },
+      {
+        "start": 130.867,
+        "end": 135.0,
+        "text": "这次加法，三枚向量核就够了\n矩阵核没有参与计算",
+        "direction": "相机拉开，完整芯片回到深色负空间。原始两列得到的 4 与 6 留到终帧。",
+        "narration": "这次加法，三枚向量核就够了，矩阵核没有参与计算。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "算例与条件",
+        "paragraphs": [
+          "同一块输入送进芯片后，哪些部件需要工作？本集用 Atlas A2 训练产品的向量加法解释这个问题。架构版本为 2201。下文的核数、分块方法和运算顺序对应这次教学算例。"
+        ],
+        "links": []
+      },
+      {
+        "title": "从封装看到计算核",
+        "paragraphs": [
+          "华为为昇腾处理器设计的达芬奇架构把矩阵、向量和标量运算结合起来，并让计算、存储与互连能随场景扩展。架构设计的来历见《华为技术》第 81 期，印刷页 6，PDF 第 10 页的「Ascend 芯片统一的达芬奇架构」图和正文。具体核组织按下述 A2 文档核对。",
+          "Ascend C《基本架构》图 1 和图 2区分耦合与分离两种模式。这里的 Atlas A2 训练产品采用分离模式，矩阵核 AIC 和向量核 AIV 可以分别执行程序。在这一模式下，文档把按比例组合的矩阵核和向量核视作一个 AI Core。",
+          "《NPU 架构版本 2201》硬件架构图、计算单元给出 AIC 与 AIV 的配比为 1∶2。每个核有自己的标量单元 Scalar。矩阵单元 Cube 位于 AIC，向量单元 Vector 位于 AIV。这道逐元素加法只需启动向量核。画面中暗着的矩阵单元代表本任务没有用它，不能据此判断它是否断电或正在执行其他任务。"
+        ],
+        "links": [
+          {
+            "title": "《华为技术》第 81 期，印刷页 6，PDF 第 10 页",
+            "url": "https://www-file.huawei.com/dam/asset/view/40da12f818bb4804b997d263b6b4d20a.pdf#page=10"
+          },
+          {
+            "title": "Ascend C《基本架构》图 1 和图 2",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#AI-Core的工作模式"
+          },
+          {
+            "title": "《NPU 架构版本 2201》硬件架构图、计算单元",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.html#硬件架构图"
+          }
+        ]
+      },
+      {
+        "title": "谁决定算哪一段",
+        "paragraphs": [
+          "主机向设备下发计算任务，设备上的调度器安排可用资源来执行。参见 CANN 9.0《编程模型》典型执行流程中 myKernel 的启动与调度过程。",
+          "算子程序约定每个逻辑核处理多长的一段。这里把纯向量任务的逻辑核数设为 3，起始元素下标分别为 0、16,384、32,768。实现依据是 Ascend C《主块均分》图 1 及算子类实现和 GetBlockIdx 的返回值说明。官方示例的核数和长度另有取值。这里沿用第一集的数据，逻辑核号从 0 开始，数据块号从 1 开始。",
+          "逻辑核号 0　·　第一轮 第 1 块　·　第二轮 第 2 块　·　输入与输出各自的元素下标，含首尾 0 到 16,383",
+          "逻辑核号 1　·　第一轮 第 3 块　·　第二轮 第 4 块　·　输入与输出各自的元素下标，含首尾 16,384 到 32,767",
+          "逻辑核号 2　·　第一轮 第 5 块　·　第二轮 第 6 块　·　输入与输出各自的元素下标，含首尾 32,768 到 49,151",
+          "每块 8,192 对数。每个核负责 2 × 8,192 = 16,384 对，三个核共负责 49,152 对。核号为 i 时，两轮起点分别为 i × 16,384 和 i × 16,384 + 8,192。三段范围相邻且无重叠，写回各自的位置后，结果向量就完整了，无需把三个核的答案再相加。这三个逻辑核号不指明芯片上的物理位置，动画也没有要求各核在同一时刻换块。"
+        ],
+        "links": [
+          {
+            "title": "CANN 9.0《编程模型》典型执行流程",
+            "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/acldevg/runtime_doc_dev_0001.html"
+          },
+          {
+            "title": "Ascend C《主块均分》图 1 及算子类实现",
+            "url": "https://asc.gitcode.com/guide/operator_practice/simd_operator_impl/vector_programming_basic_api/multi_core_tiling/main_block_even_split.html#算子类实现"
+          },
+          {
+            "title": "GetBlockIdx 的返回值说明",
+            "url": "https://asc.gitcode.com/api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.html#返回值说明"
+          }
+        ]
+      },
+      {
+        "title": "放大第 1 块",
+        "paragraphs": [
+          "发指令。 Scalar 在本核计算地址和参数、控制循环，并把搬运与向量指令发到相应队列。各单元要遵守数据依赖。核内发指令与设备调度多核分属两个层次。见《基本架构》计算单元中的 Scalar与典型的指令流，图 7。",
+          "取数。 全局内存 GM 是程序访问的存储空间。本例用高带宽内存 HBM 承载它。二级缓存 L2 可以满足部分访问，命中时能省去相应的 HBM 读取。见 MindStudio Insight 26.2《Operator Tuning》的 Terminology 表和《基本架构》存储单元和搬运单元，表 1、表 2 与表下注释。",
+          "算与写回。 两路输入从 GM 经搬入单元 MTE2 到统一缓冲区 UB。Vector 从 UB 取数，对应位置相加，把结果放回 UB。最后由搬出单元 MTE3 写回 GM。输入与输出可占同一 UB 的不同地址。见《基本架构》图 4 与典型的数据流。第 1 块开头是 1 + 3 = 4 和 2 + 4 = 6。按输入输出均为 FP16、每数 2 字节计，单块两读一写共 48 KiB，六块共 288 KiB。这是 GM 与 UB 间的有效读写量，物理 HBM 流量还取决于缓存等条件。",
+          "换成矩阵任务。 第三集左上格的 1 × 1 + 2 × 3 = 7 是另一个算例。矩阵乘法可从 GM 经 L1 送到左右输入缓冲 L0A、L0B，交给 Cube 乘加，在 L0C 累积结果，再经 FixPipe 写回 GM。此路线独立于前面的向量加法。2201 上 AIC 与 AIV 通过 GM 传递数据。对照《数据通路》图 1 和图 2，L0C 直达 UB 的单向通路属于后者所示的 3510 架构。"
+        ],
+        "links": [
+          {
+            "title": "《基本架构》计算单元中的 Scalar",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#计算单元"
+          },
+          {
+            "title": "典型的指令流，图 7",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#典型的指令流"
+          },
+          {
+            "title": "MindStudio Insight 26.2《Operator Tuning》的 Terminology 表",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/mindstudio/2620/visualization_tool/MindStudioInsight/docs/en/user_guide/operator_tuning.md"
+          },
+          {
+            "title": "《基本架构》存储单元和搬运单元，表 1、表 2 与表下注释",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#存储单元和搬运单元"
+          },
+          {
+            "title": "《基本架构》图 4 与典型的数据流",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#典型的数据流"
+          },
+          {
+            "title": "《数据通路》图 1 和图 2",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/data_move_guide/overview/data_path.html#AI-Core硬件架构与存储单元"
+          }
+        ]
+      },
+      {
+        "title": "读图边界",
+        "paragraphs": [
+          "三维拆解用于分辨封装、存储、计算和控制层次。外壳形状、堆栈数量及层数、阵列格数、引脚和线路位置、器件间距、发光和镜头时长均为原创示意。核内功能被展开在不同高度，便于观察数据和指令的去向。动画不提供可用于反推物理版图、通道宽度、实际周期或加速比的测量数据。"
+        ],
+        "links": []
+      }
+    ]
+  },
+  {
+    "slug": "cube-vector",
+    "title": "Cube 和 Vector 的分工",
+    "short": "Cube 和 Vector 的分工",
+    "description": "跟着金色刻痕找到第一行第二列。两项乘积相加得到的 4，为什么写回时只剩 0？从矩阵乘加到偏置广播，再到激活函数，看看昇腾 Atlas A2 上两个算子如何经全局内存交接。",
+    "theme": "#BCA8FF",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "Cube 和 Vector 的分工"
+      ],
+      [
+        13.5,
+        "右上角怎么算？"
+      ],
+      [
+        45.0,
+        "乘积要先写到哪里？"
+      ],
+      [
+        67.5,
+        "一对偏置，四个位置"
+      ],
+      [
+        94.5,
+        "零线"
+      ],
+      [
+        112.5,
+        "写回"
+      ],
+      [
+        121.5,
+        "顺序能换吗？"
+      ]
+    ],
+    "domains": [
+      "01",
+      "03"
+    ],
+    "thumb": "cube-vector/thumb.webp",
+    "article": "../articles/dist/compute-units.html",
+    "lab": "../lab/dist/index.html?learn=cv&topic=compute-units",
+    "quiz": {
+      "at": 86,
+      "question": "右列都减了 6。做完 ReLU，右上和右下分别是多少？",
+      "choices": [
+        "−2 和 4",
+        "0 和 0",
+        "0 和 4"
+      ],
+      "correct": 2,
+      "feedback": [
+        "这是加完偏置、还没激活的结果。",
+        "右下格减完仍然为正，ReLU 会保留它。",
+        "对，只有右上格需要回到零线。"
+      ],
+      "explanation": "右上 4 − 6 = −2，右下 10 − 6 = 4。逐格取 max(0, x) 后，−2 变为 0，4 保持不变。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.9,
+        "text": "盯住右上角的 4。\n算完这一层，它会变成 0。",
+        "direction": "微距取右上格。金色切口和数字一同退出近景，留下对最后答案的疑问。",
+        "narration": "记住第一行第二列的 4。等这一层算完，原来的位置却成了 0。"
+      },
+      {
+        "start": 4.9,
+        "end": 8.7,
+        "text": "是谁改了它？",
+        "direction": "从刻痕拉到两枚计算单元，盖板错峰移开。让视线先落向左侧的方阵。",
+        "narration": "中间发生了什么？我们把两个计算单元拆开看。"
+      },
+      {
+        "start": 8.7,
+        "end": 13.5,
+        "text": "先看负责矩阵乘加的 Cube。",
+        "direction": "顺势靠近方阵。给 Cube 一根短引线后退去，保留待接手的一侧。",
+        "narration": "先看左边的 Cube。它把对应的数相乘，再把乘积加起来。"
+      },
+      {
+        "start": 13.5,
+        "end": 17.8,
+        "text": "蓝色是输入，橙色是权重。\n两张表相乘，填进右下方。",
+        "direction": "展开两张输入表。相机在行与列的交点附近停住，先不揭晓答案。",
+        "narration": "神经网络的这一层先把输入和权重相乘。右下方的空格用来放乘积。"
+      },
+      {
+        "start": 17.8,
+        "end": 22.8,
+        "text": "右上格在第一行、第二列。\n该拿哪几对数？",
+        "direction": "选中输入第一行与权重第二列。右上角的金色刻痕标出唯一的目标位置。",
+        "narration": "右上格在第一行、第二列。该拿哪几对数？"
+      },
+      {
+        "start": 22.8,
+        "end": 27.2,
+        "text": "第一对相乘，\n把得到的数留在格子里。",
+        "direction": "蓝色 1 和橙色 2 的位置相配。两条路径汇合后，右上格首次显示部分和 2。",
+        "narration": "第一对，用蓝色的 1 乘橙色的 2。得到的 2 就留在右上格。"
+      },
+      {
+        "start": 27.2,
+        "end": 31.167,
+        "text": "再看另一对。\n这次的乘积和刚才相同吗？",
+        "direction": "蓝色 2 与橙色 1 沿同样方向进入右上格。第一项仍然留在那里。",
+        "narration": "换成第二对，2 乘 1。又得到一个 2。"
+      },
+      {
+        "start": 31.167,
+        "end": 35.767,
+        "text": "新来的 2，加到刚才的 2 上。",
+        "direction": "先前的数保持原位，再从 2 更新到 4。留一段静止时间看清金色位置。",
+        "narration": "把新来的 2 加到原来的 2 上，金色位置现在是 4。"
+      },
+      {
+        "start": 35.767,
+        "end": 41.033,
+        "text": "换一行或一列，\n其余三格也这样算。",
+        "direction": "依次选中左上、左下和右下的输入行列。三次写入分别得到 7、15、10。",
+        "narration": "照着行和列配对，就能算出另外三格的 7、15 和 10。"
+      },
+      {
+        "start": 41.033,
+        "end": 45.0,
+        "text": "接着走的，是整块乘积。",
+        "direction": "完整的乘积表向相机靠近。金色的 4 与下一镜的小块对位，其余读数退暗。",
+        "narration": "别只看这个 4。接下来要送出去的是它所在的整张表。"
+      },
+      {
+        "start": 45.0,
+        "end": 49.1,
+        "text": "Cube 把乘积留在\n累加缓冲区 L0C。",
+        "direction": "在 L0C 找回同一金角。托盘上三处绿色小格代表另外三个结果。",
+        "narration": "这份矩阵乘积先保存在累加缓冲区 L0C。"
+      },
+      {
+        "start": 49.1,
+        "end": 54.3,
+        "text": "搬出单元 FixPipe 接手，\n把它送到全局内存 GM。",
+        "direction": "随乘积沿搬出通路移动。起点退出后，视线落到全局内存里的接收位置。",
+        "narration": "搬出单元 FixPipe 接手，把它送到全局内存 GM。"
+      },
+      {
+        "start": 54.3,
+        "end": 58.233,
+        "text": "这两项任务排在同一条队列里。\n写完，下一项才能读。",
+        "direction": "机位停在 GM。写入完成前，读入支路保持安静。就绪之后才切换方向。",
+        "narration": "我们让两项任务排在同一条队列里。前一项完成，后一项才能读它的结果。"
+      },
+      {
+        "start": 58.233,
+        "end": 63.233,
+        "text": "向量核用搬入单元 MTE2\n把乘积读进统一缓冲区 UB。",
+        "direction": "跟随右上格的 4 离开 GM，经搬入单元抵达 UB。标明这里采用两次任务。",
+        "narration": "向量核用搬入单元 MTE2，把乘积读进统一缓冲区 UB。"
+      },
+      {
+        "start": 63.233,
+        "end": 67.5,
+        "text": "还要取两个数，叫偏置。",
+        "direction": "乘积留在 UB，第二份载体独立搬来偏置 3 和 −6。",
+        "narration": "除了乘积，还得取出两个偏置，3 和负 6。"
+      },
+      {
+        "start": 67.5,
+        "end": 71.3,
+        "text": "接下来换向量计算单元 Vector。",
+        "direction": "从同一个 4 展开四个位置。机位移至能同时看见两列和两枚偏置的角度。",
+        "narration": "在这个实现里，接下来的两步都在向量核里完成。"
+      },
+      {
+        "start": 71.3,
+        "end": 76.933,
+        "text": "两行都用上面这对数。\n这种用法叫广播。",
+        "direction": "偏置停在各自的列上方。轨道把每个偏置分给同一列的两个位置。",
+        "narration": "同一列的两行用同一个偏置。这对偏置沿行重复使用，就叫广播。"
+      },
+      {
+        "start": 76.933,
+        "end": 81.6,
+        "text": "左边两格，各加 3。",
+        "direction": "两个 +3 在导轨上分开，同刻抵达 7 和 15。托盘接收后同时改为 10 和 18。",
+        "narration": "上面的 7 和下面的 15 同时加 3，变成 10 和 18。"
+      },
+      {
+        "start": 81.6,
+        "end": 85.067,
+        "text": "右边两格，各减 6。",
+        "direction": "两份 −6 同时落向 4 和 10。约 84.4 秒时更新为 −2 和 4。",
+        "narration": "另一列都减 6。右上角从 4 变成负 2，右下角从 10 变成 4。"
+      },
+      {
+        "start": 85.067,
+        "end": 90.633,
+        "text": "同样减去 6，\n为什么只有右上格变成负数？",
+        "direction": "给 01:26 的课程入口保留两个完整算式。突出 4 比 6 小，10 比 6 大。",
+        "narration": "4 比 6 小，10 比 6 大。所以同样减 6，只有上面这一格跨过了零。"
+      },
+      {
+        "start": 90.633,
+        "end": 94.5,
+        "text": "下一步，每个数都跟 0 比。\n留下较大的那个。",
+        "direction": "镜头摆正，保留四个值。托盘移向下一镜同一组坐标，右上格保留金色切口。",
+        "narration": "下一步，每个数都跟 0 比。留下较大的那个。"
+      },
+      {
+        "start": 94.5,
+        "end": 98.4,
+        "text": "按行展开。\n哪一个落在零线下面？",
+        "direction": "四个位置进入等刻度的滑轨，依次为 10、−2、18、4。金标随第二个数移动。",
+        "narration": "按行展开。哪一个落在零线下面？"
+      },
+      {
+        "start": 98.4,
+        "end": 103.8,
+        "text": "只有负 2 需要往上抬。",
+        "direction": "特写第二个位置。它抬到刻线才变成 0。另三格停在原来的刻度。",
+        "narration": "零比负 2 大，所以第二格变成零。其它三个数都比零大，照原样保留。"
+      },
+      {
+        "start": 103.8,
+        "end": 107.8,
+        "text": "负数归零，其余不变。\n这个激活函数叫 ReLU。",
+        "direction": "保持三项正数，给出取最大值的规则，再按原来的行列收回四个读数。",
+        "narration": "负数归零，其余不变。这个激活函数叫 ReLU。"
+      },
+      {
+        "start": 107.8,
+        "end": 112.5,
+        "text": "看右下角，那个 4 还在。",
+        "direction": "对准四格原位，强调右上角的 0 与右下角的 4。",
+        "narration": "右上角现在是 0。右下角的 4 是从 10 减去 6 得来的，它还在。"
+      },
+      {
+        "start": 112.5,
+        "end": 117.467,
+        "text": "结果回到 UB，\n再由搬出单元 MTE3 写回。",
+        "direction": "保持金色标志。零值沿另一条通路从 UB 返回全局内存。",
+        "narration": "向量核先把答案放回 UB，再由 MTE3 将结果写到全局内存。"
+      },
+      {
+        "start": 117.467,
+        "end": 121.5,
+        "text": "这一层的后两步，\n都交给了 Vector。",
+        "direction": "拉到整机，沿左右两枚实物分别标名，保留已送出的结果。",
+        "narration": "这种分工里，Cube 做矩阵乘加，Vector 接着加偏置、做激活。"
+      },
+      {
+        "start": 121.5,
+        "end": 125.8,
+        "text": "沿着同一个位置，\n把三张表连起来看。",
+        "direction": "保留三次计算的全表，金色标记落在相同的右上格。依次对照 4、−2、0。",
+        "narration": "沿着同一个位置，把三张表连起来看。"
+      },
+      {
+        "start": 125.8,
+        "end": 130.767,
+        "text": "如果先做 ReLU 再减 6 呢？",
+        "direction": "正确的三张表保持。独立写出假设换序的运算，揭示答案 −2。",
+        "narration": "把最后两步倒过来，ReLU 会保留正数 4。再减 6，反而得到负 2。"
+      },
+      {
+        "start": 130.767,
+        "end": 135.0,
+        "text": "原来的顺序，\n才能把这个 4 变成 0。",
+        "direction": "回到双舱。正确表达式 ReLU(4 − 6) = 0 留到盖板落稳。",
+        "narration": "先加偏置，再做激活。开头那个 4，先变成了负 2，最后才归零。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "算例与条件",
+        "paragraphs": [
+          "为什么矩阵乘法算出的 4，最后会变成 0？本集跟踪第一行第二列。矩阵乘法先得到 4，右列的偏置让它变成 −2，最后的激活函数才把 −2 变为 0。"
+        ],
+        "links": []
+      },
+      {
+        "title": "一张表算三步",
+        "paragraphs": [
+          "输入 A 的两行分别是 [1, 2]、[3, 4]。权重 B 的两行分别是 [1, 2]、[3, 1]。取 A 的一行与 B 的一列，把配对乘积加起来，得到矩阵乘积 P 的一格。",
+          "位置 左上　·　Cube 算乘积 P 1 × 1 + 2 × 3 = 7　·　Vector 加偏置得到 Z 7 + 3 = 10　·　Vector 做 ReLU 得到 Y 10",
+          "位置 右上　·　Cube 算乘积 P 1 × 2 + 2 × 1 = 4　·　Vector 加偏置得到 Z 4 − 6 = −2　·　Vector 做 ReLU 得到 Y 0",
+          "位置 左下　·　Cube 算乘积 P 3 × 1 + 4 × 3 = 15　·　Vector 加偏置得到 Z 15 + 3 = 18　·　Vector 做 ReLU 得到 Y 18",
+          "位置 右下　·　Cube 算乘积 P 3 × 2 + 4 × 1 = 10　·　Vector 加偏置得到 Z 10 − 6 = 4　·　Vector 做 ReLU 得到 Y 4",
+          "偏置是这一层给各输出列加的固定数。本例的偏置向量 b = [3, −6] 在每一行重复使用，左列都加 3，右列都减 6。这种按形状扩展的规则叫广播。参见 Ascend C《矩阵乘法概述》中偏置形状 [1, N] 与结果形状 [M, N] 的关系。",
+          "ReLU 是逐元素激活函数，输出为 max(0, x)。对照右边两格，虽然都减了 6，只有右上格变成负数，所以只有它被置零。完整结果 Y 的两行是 [10, 0]、[18, 4]。可核对向量接口 Add 的功能说明和 Relu 的功能说明。广播描述的是数值对应关系，不能由此推断一次 Add 调用会自动扩展任意形状。"
+        ],
+        "links": [
+          {
+            "title": "Ascend C《矩阵乘法概述》",
+            "url": "https://asc.gitcode.com/guide/operator_practice/simd_operator_impl/matrix_advanced_api/basics.html#矩阵乘法概述"
+          },
+          {
+            "title": "Add 的功能说明",
+            "url": "https://asc.gitcode.com/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.html#功能说明"
+          },
+          {
+            "title": "Relu 的功能说明",
+            "url": "https://asc.gitcode.com/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Relu.html#功能说明"
+          }
+        ]
+      },
+      {
+        "title": "两个计算单元怎么接力",
+        "paragraphs": [
+          "选用 Atlas A2 训练产品，NPU 架构版本 2201。矩阵核 AIC 和向量核 AIV 各有自己的执行单元，两类核经全局内存 GM 交换数据。对应型号见华为 产品表中的 Atlas A2 training products。部署与传递关系见 Ascend C《NPU 架构版本 2201》硬件架构图与计算单元。",
+          "算子一，矩阵乘法。 两路输入可从 GM 经 MTE2 到片上暂存区 L1，再由 MTE1 分别送入 L0A、L0B。矩阵乘加单元 Cube 取左右两块输入，在 L0C 保存累加结果。矩阵搬出单元 FixPipe 将乘积 P 写到 GM。本例这次搬出保留乘积原值。参见 Ascend C《基本架构》图 3、图 4 与存储单元表。",
+          "先写后读。 两个算子按顺序提交到同一条任务队列 Stream。设备按入队顺序执行，矩阵任务完成后，向量任务才读取它写出的 P。主机提交任务后仍可异步做别的事。不同 Stream 之间不能直接沿用这个保证，可以用事件建立依赖。参见华为 CANN 9.0 《Stream 概念》和《Event 等待》。",
+          "算子二，加偏置和激活。 搬入单元 MTE2 将 P 和另行提供的 b 送入向量核的统一缓冲区 UB。向量计算单元 Vector 加上对应偏置，再对和执行 ReLU。中间的 Z 可以保留在 UB，最终结果 Y 由 MTE3 从 UB 写回 GM。读写方向可查 Ascend C《基本架构》表 2中的 FixPipe、MTE2、MTE3 三行。",
+          "GM 表示程序可访问的全局内存空间。二级缓存 L2 可以缓存对 GM 的访问，不能把画面上的一次写和一次读直接算成高带宽内存 HBM 上的两次实际传输。见《基本架构》存储单元及搬运单元说明。"
+        ],
+        "links": [
+          {
+            "title": "产品表中的 Atlas A2 training products",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/Glossary/productform/hardwaredesc_0001.html"
+          },
+          {
+            "title": "Ascend C《NPU 架构版本 2201》硬件架构图与计算单元",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.html#硬件架构图"
+          },
+          {
+            "title": "Ascend C《基本架构》图 3、图 4 与存储单元表",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#计算单元"
+          },
+          {
+            "title": "《Stream 概念》",
+            "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/acldevg/runtime_doc_dev_0011.html"
+          },
+          {
+            "title": "《Event 等待》",
+            "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/acldevg/runtime_doc_dev_0026.html"
+          },
+          {
+            "title": "Ascend C《基本架构》表 2",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#存储单元和搬运单元"
+          },
+          {
+            "title": "《基本架构》存储单元及搬运单元说明",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#存储单元和搬运单元"
+          }
+        ]
+      },
+      {
+        "title": "能否换一种分工",
+        "paragraphs": [
+          "也可以在支持的类型与配置下，把偏置用作矩阵累加的初值，再在搬出时执行 ReLU。参见 asc_mmad 的 Bias 初始化说明和 FixPipe 的随路激活说明。分工可以变，运算顺序要保留。若先对原始的 4 做 ReLU，再减 6 而不再激活，就会得到 −2，和本集目标值 0 不同。",
+          "画面里的 2 × 2 数表是手算例。实际矩阵指令、对齐与存储格式须按数据类型和目标架构确定。三维零件、层数、线路与镜头时长用于说明逻辑，不能据此推断物理布局、指令条数或实测性能。"
+        ],
+        "links": [
+          {
+            "title": "asc_mmad 的 Bias 初始化说明",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.html#功能说明"
+          },
+          {
+            "title": "FixPipe 的随路激活说明",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/cube_datamove/cube_compute_store/cube_compute_store_overall_description.html"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "memory",
+    "title": "AI Core 内部存储层级",
+    "short": "AI Core 内部存储层级",
+    "description": "两张表各 24 KiB，乘积要 144 KiB。两侧还空着 80 KiB，中间却差 16 KiB。沿着一份权重的两次读取，找出矩阵核和向量核分别能用哪些空间。片中按 Atlas A2 训练产品演示逻辑通路，分块、位置与时长用于教学。",
+    "theme": "#FFD080",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "AI Core 内部存储层级"
+      ],
+      [
+        9.0,
+        "同一份权重，读两次"
+      ],
+      [
+        27.0,
+        "跟进第二个核"
+      ],
+      [
+        49.5,
+        "哪里装不下？"
+      ],
+      [
+        72.0,
+        "分两轮，共用一块空间"
+      ],
+      [
+        94.5,
+        "换到向量核"
+      ],
+      [
+        126.0,
+        "两条路线"
+      ]
+    ],
+    "domains": [
+      "01"
+    ],
+    "thumb": "memory/thumb.webp",
+    "article": "../articles/dist/memory-hierarchy.html",
+    "lab": "../lab/dist/index.html?learn=memory&topic=memory-hierarchy",
+    "quiz": {
+      "at": 65,
+      "question": "要存 144 KiB，L0C 的红线画在 128 KiB。界外两片一共多大？",
+      "choices": [
+        "8 KiB",
+        "16 KiB",
+        "80 KiB"
+      ],
+      "correct": 1,
+      "feedback": [
+        "8 KiB 只算了一片。",
+        "对，两片各 8 KiB。",
+        "80 KiB 是两侧输入缓冲区合计的余量。"
+      ],
+      "explanation": "144 − 128 = 16 KiB。L0A 和 L0B 供 Cube 读取输入，剩余空间不能接收 L0C 的累加结果。按行对半切，每轮只需 72 KiB。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.8,
+        "text": "两张表相乘，输入都放得下。\n这两片结果怎么进不去？",
+        "direction": "沿前部双轨贴近。最后一格闭合，紧接着两枚红片沿导轨停在限位挡板外，停下后再揭示欠缺的容量。",
+        "narration": "两张表要相乘，输入都放得下，结果怎么还多出两片？"
+      },
+      {
+        "start": 4.8,
+        "end": 9.0,
+        "text": "看两侧，还有这么多空位。\n能借给中间用吗？",
+        "direction": "相机退到斜俯视，依次指向蓝色和橙色输入区的空槽。介绍本集的计量单位。",
+        "narration": "看两侧，还有这么多空位。能借给中间用吗？"
+      },
+      {
+        "start": 9.0,
+        "end": 13.133,
+        "text": "把镜头拉到核外。\n数据存在高带宽内存 HBM 里。",
+        "direction": "聚焦封装侧边。堆叠层分离，标出 Atlas 800T A2 单颗 NPU 的容量，型号限定随数字保留。",
+        "narration": "把镜头拉到核外。数据存在高带宽内存 HBM 里。"
+      },
+      {
+        "start": 13.133,
+        "end": 18.133,
+        "text": "两个核都要读权重 B。\n先查共享的二级缓存 L2。",
+        "direction": "橙色 B 离开设备内存，在缓存的空槽落下。数字签名跟住这一份 B。",
+        "narration": "两个核都要读同一份权重 B。它们先查一处共用的存储，叫二级缓存 L2。"
+      },
+      {
+        "start": 18.133,
+        "end": 22.233,
+        "text": "第一次没找到，得去 HBM 取。\n送到第一个核后，L2 还留着副本。",
+        "direction": "同色副本从缓存沿第一条支路送到核内。第二条支路等待，缓存里原来那份 B 保留。",
+        "narration": "第一个核来的时候，缓存里没有 B。数据从 HBM 取来，L2 留下一份副本。"
+      },
+      {
+        "start": 22.233,
+        "end": 27.0,
+        "text": "第二个核来读时，B 还在。\n缓存命中，省下一次 HBM 读取。",
+        "direction": "另一份副本从 L2 发出，沿另一支路落到第二个核。HBM 不再发包。提示数据也可能被替换。",
+        "narration": "轮到第二个核，只要副本还在，就能从 L2 取。这叫缓存命中。"
+      },
+      {
+        "start": 27.0,
+        "end": 31.867,
+        "text": "再取蓝色的 A。搬入单元 MTE2\n把输入送进核内暂存区 L1。",
+        "direction": "调焦到第二核。蓝 A 入位，与原来的 B 组成一对，颜色和上下方位衔接下一镜。",
+        "narration": "再把蓝色 A 取来。跟着搬入单元 MTE2，我们到了第二个核的暂存区 L1。"
+      },
+      {
+        "start": 31.867,
+        "end": 35.833,
+        "text": "每张表有 12,288 个数。\n每个数用 16 位浮点数 FP16 保存。",
+        "direction": "揭开 L1，A、B 的行列数依附在实际位置。读出每张表的元素数，再对照两表合计与物理总量。",
+        "narration": "每张表都有 12,288 个数。FP16 每个占两个字节，一张表占 24 KiB。"
+      },
+      {
+        "start": 35.833,
+        "end": 40.767,
+        "text": "每个数占 2 字节。\n搬运单元 MTE1 把 A 送进 L0A。",
+        "direction": "从 L1 的蓝色输入出发，跟到矩阵乘法的左输入区。用 12,288 个数算出 24 KiB。",
+        "narration": "搬运单元 MTE1 把 A 送进左输入区 L0A。"
+      },
+      {
+        "start": 40.767,
+        "end": 44.8,
+        "text": "同样的搬运单元，\n把 B 送进右输入区 L0B。",
+        "direction": "视线让给另一条轨道。橙色 B 进入 L0B，L1 中的 B 保持可见。",
+        "narration": "同样的搬运单元，把 B 送进右输入区 L0B。"
+      },
+      {
+        "start": 44.8,
+        "end": 49.5,
+        "text": "两个输入区各有 64 KiB。\n扣掉各自的输入，还剩多少？",
+        "direction": "镜头回到左右两区。每区先呈现占用，再分别揭示还有 40 KiB 可用。",
+        "narration": "每个输入区有 64 KiB，用掉 24，还各剩 40。"
+      },
+      {
+        "start": 49.5,
+        "end": 53.833,
+        "text": "矩阵乘加单元 Cube 读取两边。\n它得把累加值存进另一处，叫 L0C。",
+        "direction": "输入区到乘加阵列，再推进到空的累加区。只做容量预算，尚未执行超出上限的矩阵计算。",
+        "narration": "矩阵乘加单元 Cube 读取两边。它得把累加值存进另一处，叫 L0C。"
+      },
+      {
+        "start": 53.833,
+        "end": 58.767,
+        "text": "A 的每一行都要配 B 的每一列。\n这张结果表一共有多少格？",
+        "direction": "将两个相邻的 4 KiB 格合并成一片，保持 L0C 的视线位置切入容量尺。用 192 乘 192 得出格数。",
+        "narration": "192 行分别配上 192 列。每一对行列给出一个数，一共 36,864 个数。"
+      },
+      {
+        "start": 58.767,
+        "end": 62.533,
+        "text": "用 32 位浮点数 FP32 累加，\n每格要存 4 字节。",
+        "direction": "算出每格 4 字节。按 8 KiB 一片换算，槽位逐片填满，两枚额外需求沿外轨逼近。",
+        "narration": "结果用 32 位浮点数累加，每格 4 字节，整张结果表要 144 KiB。"
+      },
+      {
+        "start": 62.533,
+        "end": 67.867,
+        "text": "这两片只能停在红线外。\n再多 16 KiB 才能一次放下。",
+        "direction": "在 65 秒停稳。量尺把 128 KiB 容量与 144 KiB 申请放在同一起点，末两格越过红线。",
+        "narration": "红线后有 128 KiB。外面两片各占 8 KiB，加起来正好超出 16 KiB。"
+      },
+      {
+        "start": 67.867,
+        "end": 72.0,
+        "text": "两边加起来还空着 80 KiB。\n可那是输入区，放不了累加值。",
+        "direction": "两侧输入区重新变亮，分别点出 40 KiB 空位。两枚红片留在限位线外，不向输入区分流。",
+        "narration": "两边加起来还空着 80 KiB。可那是输入区，放不了累加值。"
+      },
+      {
+        "start": 72.0,
+        "end": 76.2,
+        "text": "一次只算上面 96 行。\n其余的等这块写完再算。",
+        "direction": "退回最后九片的申请，露出空槽，量尺收为 9 片。结果单块 72 KiB，低于 128 KiB 上限。",
+        "narration": "把结果沿行切成两半。一次只存 96 行，72 KiB 就够了。"
+      },
+      {
+        "start": 76.2,
+        "end": 80.667,
+        "text": "A 只取上半张。\nB 的每一列都要用，仍得取整张。",
+        "direction": "蓝色半块及完整橙色权重分别进入两个输入区。标出形状及对应的 12 KiB、24 KiB。",
+        "narration": "A 只取上半张。B 的每一列都要用，仍得取整张。"
+      },
+      {
+        "start": 80.667,
+        "end": 85.7,
+        "text": "只看左上格。设后 62 项都是零，\n前两项相加，得到负 3。",
+        "direction": "两路在 Cube 相遇，按乘积依次展开 2 乘 1 与负 1 乘 5，左上格得到 −3。",
+        "narration": "2 乘 1，加上负 1 乘 5，余下 62 项都是零。左上角是负 3。"
+      },
+      {
+        "start": 85.7,
+        "end": 89.8,
+        "text": "搬出单元 FixPipe 把上半块\n写到全局内存 GM。",
+        "direction": "绿色上半块进入 L0C，再沿搬出通道写回 GM 的第一段。保留首格 −3 的位置。",
+        "narration": "上半块完成后，FixPipe 把它从 L0C 写回全局内存 GM。"
+      },
+      {
+        "start": 89.8,
+        "end": 94.5,
+        "text": "算下半块，只换 A 的行。\nB 还在 L1，能接着用。",
+        "direction": "保留第一次写回的目标，跟踪同一份 B 从 L1 再装入。下半块写到第 97 至 192 行。",
+        "narration": "算下半块，只换 A 的行。B 还在 L1，能接着用。"
+      },
+      {
+        "start": 94.5,
+        "end": 98.733,
+        "text": "两块都写完，再交给向量核。\n它有自己的统一缓冲区 UB。",
+        "direction": "从上半块的 GM 地址拉开，看到另一座工作台。UB 的输入与输出位置此时均未占用。",
+        "narration": "两块都写完，再交给向量核。它有自己的统一缓冲区 UB。"
+      },
+      {
+        "start": 98.733,
+        "end": 103.767,
+        "text": "先处理上半块。MTE2\n从 GM 搬进来 72 KiB。",
+        "direction": "用三个 24 KiB 的单元跟拍上半块。切到更大的计量单位时保留读数，落位后才标为占用。",
+        "narration": "搬入单元 MTE2 从 GM 读回上半块，把它放进 UB。"
+      },
+      {
+        "start": 103.767,
+        "end": 107.6,
+        "text": "UB 总量 192 KiB。\n输入和输出各留一份，还剩多少？",
+        "direction": "三格输入和三格预留输出成对出现，最后两格空着。按物理总量计算，暂不扣框架预留。",
+        "narration": "按 192 KiB 的物理总量计算，输入和输出各留 72 KiB，账面还有 48 KiB。"
+      },
+      {
+        "start": 107.6,
+        "end": 112.767,
+        "text": "再给下一块留三个位置呢？\n只剩两个，差了整整一格。",
+        "direction": "第三组试图装入，最后一格越界。读出多出的 24 KiB，撤销这次试分配。",
+        "narration": "想再放一份 72 KiB，三份就要 216 KiB。超了 24 KiB，这份先撤回。"
+      },
+      {
+        "start": 112.767,
+        "end": 116.833,
+        "text": "向量单元 Vector 做 ReLU，\n把左上角的负数改成零。",
+        "direction": "跟到向量阵列，真实读数从 −3 变成 0。其余通道按同一规则工作，结果回到输出区。",
+        "narration": "还记得左上角的负 3 吗？让向量单元做 ReLU，负数归零，其他数不变。"
+      },
+      {
+        "start": 116.833,
+        "end": 121.733,
+        "text": "算完先放回 UB。\n搬出单元 MTE3 再把结果写回 GM。",
+        "direction": "沿独立的写回线路回到 GM，写完之后才释放上半块占用的输出空间。",
+        "narration": "算完先放回 UB。搬出单元 MTE3 再把结果写回 GM。"
+      },
+      {
+        "start": 121.733,
+        "end": 126.0,
+        "text": "下半块沿用刚才的槽位。\n两轮就能处理完整张表。",
+        "direction": "原机位回放第二轮输入、向量运算和写回，保留第一轮的完成标记。",
+        "narration": "下半块沿用刚才的槽位。两轮就能处理完整张表。"
+      },
+      {
+        "start": 126.0,
+        "end": 130.3,
+        "text": "矩阵核要分开算三处容量。\n左右两份输入，外加一份累加值。",
+        "direction": "先点亮 L1 的分流和 Cube 的两路入口，再点亮 L0C 及返回共享存储的路径。",
+        "narration": "矩阵核要分开算三处容量。左右两份输入，外加一份累加值。"
+      },
+      {
+        "start": 130.3,
+        "end": 135.0,
+        "text": "向量核另用 UB。\n找准存放位置，再数同时要留几份。",
+        "direction": "向量路径单独点亮。两组本地存储各有用途，停在完整路线上。",
+        "narration": "向量核使用自己的 UB。所以要先看存在哪里，再数有几份数据同时占着空间。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "算例与条件",
+        "paragraphs": [
+          "片头的问题有两个数字。L0A 和 L0B 一共还空着 80 KiB，L0C 却差 16 KiB。这些缓冲区有各自的读写通路。要核对一次分配能不能成立，应按目标缓冲区分别计算。"
+        ],
+        "links": []
+      },
+      {
+        "title": "算例的范围",
+        "paragraphs": [
+          "前段用两个读取相同权重的矩阵核解释缓存命中。随后只跟进第二个核，计算它负责的 192 × 192 结果区域。另一个核的输入和输出不计入后续容量计算。蓝色输入 A 的第一次缓存填充在近景外，橙色 B 从设备内存到两个核的路径则完整展开。",
+          "先做一次整块分配的纸面检查。图中的红片表示超出上限的需求，不会真的写入越界地址。随后把同一个结果分成两部分。在 96 行的上半块里，取 A 第一行的开头两项为 [2, −1]，B 第一列的开头两项为 [1, 5]，令该行余下 62 项为 0。左上角为 2 × 1 + (−1) × 5 = −3。乘积写出后，向量核用 ReLU 得到 max(0, −3) = 0。可运行测试程序比较整表与分两轮计算的每个数。"
+        ],
+        "links": []
+      },
+      {
+        "title": "HBM 和 L2 的容量口径",
+        "paragraphs": [
+          "高带宽内存 HBM 承载设备上的数据。程序用全局内存 GM 的地址访问它。以 Atlas 800T A2 训练服务器为例，单个 NPU 的 HBM 总量为 64 GB，华为文档记为 64G。系统也会占用一部分。这个总量不能拿来当一个核可以分配的本地缓冲。见华为 HDK 26.1.0 的 dcmi_get_device_hbm_info，参数说明和约束说明。",
+          "二级缓存 L2 位于全局内存访问路径上，可以让不同的核复用数据。假设两个核都要读同一块 B。第一次未命中，数据从 HBM 取来并被缓存。若第二个核需要的缓存行仍在 L2 中，就可以从 L2 取得这些行，省掉相应的 HBM 读取。第二个核仍须把数据搬到自己的本地缓冲。数据可能被替换，重复访问也可能只命中一部分。见 CANN《Ascend C 算子开发指南》图 2-31和 Ascend C《设置合理的 L2 CacheMode》中的典型访问流程。",
+          "容量示例的边界　Ascend C 矩阵乘法调优案例给出的案例处理器 L2 容量是 192 MB。CANN 9.0《L2 Cache 切分》也用 192 MB 作为演示假设。华为 CANN ops-nn 的单元测试给测试平台设置的 L2_SIZE 为 201,326,592 字节，即 192 MiB。测试参数和示例不能证明所有 910B 或 Atlas A2 都有相同容量，也没有证明该案例处理器与上面 HBM 规格是同一个配置。工作集大于缓存时会影响命中与替换，程序仍可分次读取。L0C 的一次分配若超过容量，则需要改变分块或实现。",
+          "查询实际设备　Ascend C PlatformAscendC::GetCoreMemSize 可分别查询 CoreMemType 中的 HBM、L2、L1、L0_A、L0_B、L0_C 和 UB，结果单位为字节。要区分平台返回的规格、运行时剩余空间以及框架预留。1 KiB 为 1,024 字节，1 MiB 为 1,048,576 字节。本集未进行真机测量。"
+        ],
+        "links": [
+          {
+            "title": "HDK 26.1.0 的 dcmi_get_device_hbm_info，参数说明和约束说明",
+            "url": "https://www.hiascend.com/doc_center/source/zh/HDK/2610/A2/A2DCMI/dcmi_050.html"
+          },
+          {
+            "title": "CANN《Ascend C 算子开发指南》图 2-31",
+            "url": "https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/900beta2/opdevg/Ascendcopdevg/CANN%E7%A4%BE%E5%8C%BA%E7%89%88%209.0.0-beta2%20Ascend%20C%E7%AE%97%E5%AD%90%E5%BC%80%E5%8F%91%E6%8C%87%E5%8D%97%2001.pdf#page=146"
+          },
+          {
+            "title": "Ascend C《设置合理的 L2 CacheMode》中的典型访问流程",
+            "url": "https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/memory_access/l2_cache_mode_config.html"
+          },
+          {
+            "title": "Ascend C 矩阵乘法调优案例",
+            "url": "https://asc.gitcode.com/guide/operator_practice/best_practices/matmul_tuning_cases/matmul_l2_cache_split.html"
+          },
+          {
+            "title": "CANN 9.0《L2 Cache 切分》",
+            "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/Ascendcopdevg/atlas_ascendc_best_practices_10_0036.html"
+          },
+          {
+            "title": "华为 CANN ops-nn 的单元测试",
+            "url": "https://gitcode.com/cann/ops-nn/blob/0bc8e04a803edfcad0e392fc97c6092438c25bd0/matmul/quant_batch_matmul_v3/tests/ut/op_host/test_quant_batch_matmul_v3_tiling.cpp"
+          },
+          {
+            "title": "PlatformAscendC::GetCoreMemSize",
+            "url": "https://asc.gitcode.com/api/Utils-API/platform_info/PlatformAscendC/GetCoreMemSize.html"
+          }
+        ]
+      },
+      {
+        "title": "哪一块空间不够？",
+        "paragraphs": [
+          "选用 Atlas A2 训练产品，NPU 架构版本 2201。以一个矩阵核顺次计算两块结果、一个向量核随后按块执行 ReLU 为例。以下按 1 KiB = 1,024 字节换算。先比较每个独立缓冲区的物理总容量，再核对程序需要为对齐、暂存和并行执行多留多少空间。",
+          "位置 L1　·　归属与作用 矩阵核的片上暂存区，可保留后续计算还会用到的输入　·　物理总量 512 KiB　·　本例在该处保留什么 完整 A 和 B 各 24 KiB，合计 48 KiB",
+          "位置 L0A　·　归属与作用 供矩阵乘加单元 Cube 读取左操作数　·　物理总量 64 KiB　·　本例在该处保留什么 A 的上半或下半，12 KiB",
+          "位置 L0B　·　归属与作用 供 Cube 读取右操作数　·　物理总量 64 KiB　·　本例在该处保留什么 完整 B，24 KiB",
+          "位置 L0C　·　归属与作用 存储矩阵累加值和结果　·　物理总量 128 KiB　·　本例在该处保留什么 当前 96 行的 FP32 结果，72 KiB",
+          "位置 UB　·　归属与作用 向量核的统一缓冲区，向量单元 Vector 在此读写　·　物理总量 192 KiB　·　本例在该处保留什么 同一块的输入、输出各 72 KiB，合计 144 KiB",
+          "数值见 Ascend C《NPU 架构版本 2201》硬件架构图与存储单元表。产品对应关系见 Ascend Product Overview 表 1。这些容量分别属于对应的核。即便 L1 或 UB 有空位，Cube 也无法把多出来的累加格直接放到那里。",
+          "物理总量和实际可用量。 上述 2201 文档还列出预留规则。在其描述的 Cube 与 Vector 融合开发场景下，L1、UB 各需预留 256 字节。根据编译选项，UB 还可能为部分 API 预留 8 KiB。按两项都扣除的例子，UB 余量为 192 KiB − 256 B − 8 KiB = 183.75 KiB。144 KiB 仍然小于这个数。真实可用量需要结合具体程序、版本和编译参数确认，不能把这份预留示例套给所有算子。"
+        ],
+        "links": [
+          {
+            "title": "Ascend C《NPU 架构版本 2201》硬件架构图与存储单元表",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.html#存储单元"
+          },
+          {
+            "title": "Ascend Product Overview 表 1",
+            "url": "https://www.hiascend.com/en-sg/document/detail/en/Glossary/productform/hardwaredesc_0001.html"
+          }
+        ]
+      },
+      {
+        "title": "一次矩阵乘法的容量账",
+        "paragraphs": [
+          "设 A 是 192 行 64 列，B 是 64 行 192 列。输入采用 FP16，每数 2 字节。结果 P = AB 在 L0C 中采用 FP32 累加并以同样精度写出，每数 4 字节。这里只分结果的行，不切公共维度 K，不开多份 L0 缓冲。",
+          "每轮计算 一次算 192 行　·　L0A 192 × 64 × 2 = 24 KiB　·　L0B 64 × 192 × 2 = 24 KiB　·　L0C 192 × 192 × 4 = 144 KiB",
+          "每轮计算 改为一次 96 行　·　L0A 96 × 64 × 2 = 12 KiB　·　L0B 64 × 192 × 2 = 24 KiB　·　L0C 96 × 192 × 4 = 72 KiB",
+          "整张 P 共 36,864 格，需要 147,456 字节，超出 L0C 的 128 KiB 共 16 KiB。分开处理上、下各 96 行后，两轮写出位置不同，各含 18,432 格，合起来仍是 144 KiB。对同一份 L0C 空间，需等上半块搬出完成再覆盖。若在 L0C 同时保留两个 72 KiB 结果块，仍然会超限。",
+          "布局与对齐。 asc_mmad 的 2201 矩阵信息、支持类型、参数说明和约束给出 half × half 到 float 的组合。FP16 时 K0 = 32 B ÷ 2 B = 16，左右输入与输出在本例均可按 16 × 16 分形组织。192、96、64 都是 16 的倍数，计算占用时无需再补行列。该指令要求 L0A、L0B 起始地址各按 512 B 对齐，L0C 起始地址按 1,024 B 对齐。这里假定各自从对齐位置开始，实际开发应采用具体接口的地址约束。一个分形不等于一整个任务块。"
+        ],
+        "links": [
+          {
+            "title": "asc_mmad 的 2201 矩阵信息、支持类型、参数说明和约束",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.html"
+          }
+        ]
+      },
+      {
+        "title": "两条数据路线",
+        "paragraphs": [
+          "准备矩阵。 搬入单元 MTE2 把 A、B 从全局内存 GM 搬入 L1。搬运单元 MTE1 把 A 的前 96 行装入 L0A，把 B 装入 L0B。Cube 读这两处，在 L0C 得到上半块。搬出单元 FixPipe 将其写到 GM 的对应位置。本例保持 FP32，选择便于逐元素读取的输出布局。另见 《Cube 矩阵计算编程》基本步骤。",
+          "复用 B。 算下半块时只换 A 的行，B 的全部列仍然需要。将 B 留在同一核的 L1，可以再从 L1 装入 L0B，省去从 GM 再读一份 B 的 24 KiB 有效数据。若 L0B 中的 B 尚未覆盖且执行安排允许，也可以继续使用。这里选取 L1 保存完整输入的方案，单次向 GM 请求的有效数据量与物理 HBM 流量可能不同。参见 《较小矩阵长驻 L1 Buffer，仅分次搬运较大矩阵》正例，文中采用了另一组尺寸。",
+          "交给向量核。 Atlas A2 的矩阵核和向量核通过 GM 交换数据。本例把矩阵任务和向量任务按顺序提交给同一条 Stream。矩阵任务完成后，向量核按块用 MTE2 从 GM 搬入 UB。Vector 执行逐元素 ReLU，负值改为 0，其余不变。结果先在 UB，随后由 MTE3 写回 GM。图中两处 GM 读写均可能经由缓存。",
+          "检查副本数。 同一个向量核一次只处理半块的输入和输出，分别占用不同地址，一入一出需要 2 × 72 = 144 KiB。若再为下一块输入多留一个同尺寸的槽，3 × 72 = 216 KiB，超过 UB 物理总容量 24 KiB。若两路都双缓冲则是 4 × 72 = 288 KiB。可以独立缩小向量阶段的处理块。这里只统计指定槽位，不要求每个 ReLU 实现都这样分配。",
+          "上述搬运方向可逐一对照 Ascend C《基本架构》表 2 与典型的数据流。矩阵与向量各用自己的本地存储。L2 负责缓存访问，L1 由程序安排搬入与保留，L0A、L0B、L0C 各有专门用途。UB 也不在 L0C 之后形成一条固定的串行存储链。选用的分块大小、各层位置、光点密度与时长都用于教学，不代表芯片版图、带宽或实测性能。"
+        ],
+        "links": [
+          {
+            "title": "《Cube 矩阵计算编程》基本步骤",
+            "url": "https://asc.gitcode.com/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cube_matrix_computation.html"
+          },
+          {
+            "title": "《较小矩阵长驻 L1 Buffer，仅分次搬运较大矩阵》正例",
+            "url": "https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/matrix_compute/small_matrix_l1_buffer.html"
+          },
+          {
+            "title": "Stream",
+            "url": "https://www.hiascend.com/doc_center/source/zh/canncommercial/900/programug/acldevg/runtime_doc_dev_0011.html"
+          },
+          {
+            "title": "ReLU",
+            "url": "https://asc.gitcode.com/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Relu.html"
+          },
+          {
+            "title": "Ascend C《基本架构》表 2 与典型的数据流",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html#存储单元和搬运单元"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "fusion",
+    "title": "算子融合与 CV 直通：中间结果一定要写回显存吗？",
+    "short": "算子融合与 CV 直通",
+    "description": "把一份 16 KiB 的和留在片上，为什么读写量会少 32 KiB？跟着加法和 ReLU 算一遍，再看矩阵核能否把右上角的 4 直接交给向量核。直通以 DAV_3510 的单目标模式为例。片中统计全局内存的有效读写量，实际显存流量还受缓存等因素影响。",
+    "theme": "#B2A3FF",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "两道工序，一份中间值"
+      ],
+      [
+        13.5,
+        "分开算，和去了哪里？"
+      ],
+      [
+        31.5,
+        "算子融合"
+      ],
+      [
+        45.0,
+        "少写一次，也少读一次"
+      ],
+      [
+        58.5,
+        "换成矩阵乘法"
+      ],
+      [
+        72.0,
+        "两枚核怎样交接？"
+      ],
+      [
+        90.0,
+        "CV 直通"
+      ],
+      [
+        117.0,
+        "把四格逐一对上"
+      ]
+    ],
+    "domains": [
+      "02",
+      "03"
+    ],
+    "thumb": "fusion/thumb.webp",
+    "article": "../articles/dist/fusion.html",
+    "lab": "../lab/dist/index.html?learn=cv&topic=fusion",
+    "quiz": {
+      "at": 51,
+      "question": "把相加的结果留在片上接着做 ReLU，中间值能少多少 GM 读写量？",
+      "choices": [
+        "32 KiB",
+        "16 KiB",
+        "48 KiB"
+      ],
+      "correct": 0,
+      "feedback": [
+        "对，省下的是一写加一读。",
+        "这是中间块本身的大小。它原先穿过两次边界。",
+        "最终的输出仍需写回，不能把它也扣掉。"
+      ],
+      "explanation": "8,192 个 FP16 数各占 2 字节，合计 16 KiB。省去向 GM 写 16 KiB 和从 GM 读 16 KiB，共 32 KiB。实际 HBM 流量还受缓存影响。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.6,
+        "text": "两边都加 3。\n哪一个和还在零线下？",
+        "direction": "两条竖尺共用零线。左边从 1 到 4，右边从 −5 到 −2。橙色线段等长。",
+        "narration": "两边都加 3。哪一个和还在零线下？"
+      },
+      {
+        "start": 4.6,
+        "end": 8.867,
+        "text": "把负数变成 0，正数保留。\n这一步叫 ReLU。",
+        "direction": "只有右侧的负数往上走。保留 −2 的起点，再读出 4 和 0。",
+        "narration": "把负数变成 0，正数保留。这一步叫 ReLU。"
+      },
+      {
+        "start": 8.867,
+        "end": 13.5,
+        "text": "把加法扩到 8,192 个位置。\n这些和加起来占多少空间？",
+        "direction": "将每个半精度数 FP16 画成一笔，128 列、64 行。一笔 2 字节，整份和占 16 KiB。",
+        "narration": "把两组输入扩展到八千一百九十二个位置。每个和用半精度浮点数保存，占两个字节。整份和恰好十六 KiB。"
+      },
+      {
+        "start": 13.5,
+        "end": 18.133,
+        "text": "让加法和 ReLU 分开执行。\n加法先把和留在片上缓冲区 UB。",
+        "direction": "取向量核近景。向量阵列运行，带铜角的中间块嵌入 UB。拉开看向上方的全局内存。",
+        "narration": "如果加法和激活是两个算子，先让向量单元把加法结果放进片上的统一缓冲区，也就是 UB。"
+      },
+      {
+        "start": 18.133,
+        "end": 22.533,
+        "text": "第一个算子还得把和\n写到全局内存 GM。",
+        "direction": "跟着铜角沿 MTE3 从 UB 到 GM。数第一趟，写出 16 KiB。",
+        "narration": "第一个算子还得把和，写到全局内存 GM。"
+      },
+      {
+        "start": 22.533,
+        "end": 26.9,
+        "text": "第二个算子开工前，\n又把同一份和读回来。",
+        "direction": "从 GM 沿 MTE2 搬回 UB，蓝色记下另一次 16 KiB。路线仅表示全局内存访问。",
+        "narration": "第二个算子开工前，又把同一份和读回来。"
+      },
+      {
+        "start": 26.9,
+        "end": 31.5,
+        "text": "现在才轮到 ReLU。\n刚才的往返能省吗？",
+        "direction": "机位压低。UB 上的 −2 经过向量计算变成 0。收起这次演示的结果，准备从相同输入重算。",
+        "narration": "回来的还是那两个和，四和负二。现在 ReLU 把负二变成了零。为了让这两步接起来，真的需要往返一趟吗？"
+      },
+      {
+        "start": 31.5,
+        "end": 36.2,
+        "text": "让一个算子接连做完这两步。\n这叫算子融合。",
+        "direction": "在同一机位从加法重新开始，UB 再次接住 −2，GM 通道保持安静。",
+        "narration": "让一个算子接连做完这两步。这叫算子融合。"
+      },
+      {
+        "start": 36.2,
+        "end": 40.6,
+        "text": "只要片上放得下，\nReLU 就能就地接过这些和。",
+        "direction": "保持铜角载体位置不变。向量阵列依次点亮，−2 就地变为 0。假设不需要额外返回中间值。",
+        "narration": "假设只有下一步需要这份和，片上空间也够。那就让 ReLU 用同一块数据，省下中间结果的一写一读。"
+      },
+      {
+        "start": 40.6,
+        "end": 45.0,
+        "text": "最后的 4 和 0 呢？\n它们仍要跟整块结果一起写出。",
+        "direction": "沿原通道送出最终结果，写入 GM。镜头后拉，让观众重新找到起点。",
+        "narration": "最后的 4 和 0 呢？它们仍要跟整块结果一起写出。"
+      },
+      {
+        "start": 45.0,
+        "end": 49.233,
+        "text": "两路输入各读一次，结果写一次。\n这三趟两种做法都要走。",
+        "direction": "一格 1 KiB。先把三段各 16 格的共同开销量在同一标尺上。条带按用途合计，不表示时间次序。",
+        "narration": "两路输入各读一次，结果写一次。这三趟两种做法都要走。"
+      },
+      {
+        "start": 49.233,
+        "end": 54.3,
+        "text": "少写一趟，又少读一趟。\n这份和省了多少读写量？",
+        "direction": "分开执行的 80 KiB 比融合的 48 KiB 多出两个橙色区段。第 51 秒停稳，差额 32 KiB。",
+        "narration": "两个算子分开执行时，八十 KiB 里面有十六 KiB 是写出中间和，另十六 KiB 是读回来。融合后是四十八 KiB，差了三十二 KiB。"
+      },
+      {
+        "start": 54.3,
+        "end": 58.5,
+        "text": "这里数的是 GM 读写量。\n缓存命中时，显存流量会不同。",
+        "direction": "依次划过中间值写、读两段，区分 16 KiB 临时空间和两次访问。不能把差额直接当作 HBM 流量。",
+        "narration": "这笔账统计的是全局内存的有效读写量。二级缓存可能命中，显存接口上实际经过多少字节，需要在目标设备上测量。"
+      },
+      {
+        "start": 58.5,
+        "end": 62.8,
+        "text": "换成第五集那次矩阵乘法。\n盯住右上角的 4。",
+        "direction": "复用第五集两张表。第一行与第二列配对，1 乘 2 加上 2 乘 1 得 4，在右上角刻一道铜纹。",
+        "narration": "换成第五集那次矩阵乘法。盯住右上角的 4。"
+      },
+      {
+        "start": 62.8,
+        "end": 67.6,
+        "text": "每行都加同一对偏置。\n右列的两个数都得减 6。",
+        "direction": "左列加 3，右列减 6。两个偏置分别扫过两行，铜角停在 −2。",
+        "narration": "每行都加同一对偏置。右列的两个数都得减 6。"
+      },
+      {
+        "start": 67.6,
+        "end": 72.0,
+        "text": "再做 ReLU。\n只有右上角变成了 0。",
+        "direction": "右上格从 −2 改为 0。另三格不动，回顾 4、−2 和 0 的顺序。",
+        "narration": "再做 ReLU。只有右上角变成了 0。"
+      },
+      {
+        "start": 72.0,
+        "end": 76.633,
+        "text": "矩阵单元 Cube 算完，\n乘积先留在累加区 L0C。",
+        "direction": "回到加偏置前。跟拍矩阵计算阵列和 L0C，载体上的铜角标出同一位置，按 FP32 保留乘积。",
+        "narration": "先跟着乘积走。矩阵计算单元 Cube 算完后，乘积留在累加缓冲区 L0C。我们只追踪大块里能手算的四格。"
+      },
+      {
+        "start": 76.633,
+        "end": 81.067,
+        "text": "先走第五集的老路。\n搬出单元 FixPipe 把乘积写到 GM。",
+        "direction": "从左侧 L0C 上行到 GM。矩阵计算完成后才启动搬出，右边始终在等。",
+        "narration": "先走第五集的老路。搬出单元 FixPipe 把乘积写到 GM。"
+      },
+      {
+        "start": 81.067,
+        "end": 85.333,
+        "text": "等写完，向量核再把它\n从 GM 搬进自己的 UB。",
+        "direction": "盯住相同的 4。确认 GM 写完，沿 MTE2 走第二段，到达向量核的 UB。",
+        "narration": "等写完，向量核再把它，从 GM 搬进自己的 UB。"
+      },
+      {
+        "start": 85.333,
+        "end": 90.0,
+        "text": "向量单元 Vector 接手后两步。\n两枚核之间，能走近路吗？",
+        "direction": "向量阵列完成偏置加法和 ReLU。GM 通路退暗，收起上一次演示的载体。",
+        "narration": "向量单元 Vector 接手后两步。两枚核之间，能走近路吗？"
+      },
+      {
+        "start": 90.0,
+        "end": 94.733,
+        "text": "换到 DAV_3510。\n一个矩阵核配两个向量核。",
+        "direction": "中间桥段升起，换到支持片上直通的通路图。本镜只画目标向量核 AIV0，另一个不接收这块数据。",
+        "narration": "换到支持直通的昇腾九五零系列。这种混合算子的配置是一个矩阵核配两个向量核。今天只用第一个向量核的缓冲区接这块乘积。"
+      },
+      {
+        "start": 94.733,
+        "end": 98.833,
+        "text": "这次，FixPipe 把乘积\n直接送进选定向量核的 UB。",
+        "direction": "等矩阵计算完成。载体从 L0C 沿直通桥移向 AIV0，途中不做量化和激活，也不写入 GM。",
+        "narration": "这次等矩阵单元算完，FixPipe 只负责把乘积直接送到目标向量核的 UB。中间不提前做激活。"
+      },
+      {
+        "start": 98.833,
+        "end": 103.667,
+        "text": "写入完成，发出就绪通知。\n向量核收到 ready 才能读。",
+        "direction": "入槽后两侧锁舌合拢。第 102 秒停在 ready 已到、released 未到的状态。英文标记用来解释同步。",
+        "narration": "直通也得等。矩阵核确认这次搬运写完，发出就绪信号，我们把它叫作 ready。目标向量核收到以后才能读。"
+      },
+      {
+        "start": 103.667,
+        "end": 107.8,
+        "text": "先加偏置，再做 ReLU。\n右上角还是从 4 变成 0。",
+        "direction": "向量阵列沿同方向激活。乘积以 FP32 交接，先得到 −2 再归零。此处略去向量寄存器。",
+        "narration": "先加偏置，再做 ReLU。右上角还是从 4 变成 0。"
+      },
+      {
+        "start": 107.8,
+        "end": 112.333,
+        "text": "结果还在这个槽里等着写回。\n下一块能盖上来吗？",
+        "direction": "同槽保存输出。标出矩阵侧仍在等释放，向量侧还要使用这片地址。",
+        "narration": "结果还在这个槽里等着写回。下一块能盖上来吗？"
+      },
+      {
+        "start": 112.333,
+        "end": 117.0,
+        "text": "等最后一次访问结束，\n收到 released 才能再写这个槽。",
+        "direction": "最终结果通过 MTE3 送回 GM。等原槽不再被访问，锁舌移开，发回释放通知。",
+        "narration": "这次用同一块缓冲放输出。等搬出单元不再读取这段地址，向量核才通知矩阵核，槽位已释放。我们用 released 标记这个信号。"
+      },
+      {
+        "start": 117.0,
+        "end": 121.433,
+        "text": "两条路都用相同的精度。\n加完偏置，四格都对得上吗？",
+        "direction": "并排重放两条通路的乘积表。两边同时按列加偏置，四个数均为 10、−2、18、4。",
+        "narration": "两条路都用相同的精度。加完偏置，四格都对得上吗？"
+      },
+      {
+        "start": 121.433,
+        "end": 126.1,
+        "text": "把负数归零，逐格核对。\n这次两条路的结果完全相同。",
+        "direction": "两格 −2 同时变成 0。两张表逐格划线验证，得到相同的 10、0、18、4。",
+        "narration": "把负数归零，逐格核对。这次两条路的结果完全相同。"
+      },
+      {
+        "start": 126.1,
+        "end": 130.267,
+        "text": "中间结果还有别的用处吗？\n如果外面要用，就得把它留下。",
+        "direction": "拉回两核全景。回看 GM 端的输出，提醒观众若接口还要求交付中间张量，不能省掉那次写。",
+        "narration": "中间结果还有别的用处吗？如果外面要用，就得把它留下。"
+      },
+      {
+        "start": 130.267,
+        "end": 135.0,
+        "text": "能否留在片上，还得看通路、\n可用空间和交接时机。",
+        "direction": "最后一次后拉。保留中央直通桥与独立的 GM 终点，按次序指出通路、目标缓冲和同步条件。",
+        "narration": "还要看这颗芯片支持哪条通路，缓冲空间是否够用，以及两边能否在正确的时刻交接。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "算例与条件",
+        "paragraphs": [
+          "中间结果去哪里，取决于谁还要用它、下一步在哪个核上算，以及这个核能从哪里读到它。把几步计算放进同一个核函数，称为算子融合。矩阵单元 Cube 和向量单元 Vector 共同参与时，称为 CV 融合。能否让中间结果跳过全局内存 GM，还要看硬件通路。参见 Ascend C《CV 融合算子》和架构版本对照表。"
+        ],
+        "links": [
+          {
+            "title": "Ascend C《CV 融合算子》",
+            "url": "https://asc.gitcode.com/guide/operator_practice/simd_operator_impl/fusion_operator_programming/cv_fusion/basics.html"
+          },
+          {
+            "title": "架构版本对照表",
+            "url": "https://asc.gitcode.com/api/Utils-API/platform_info/PlatformAscendC/GetCurNpuArch.html"
+          }
+        ]
+      },
+      {
+        "title": "第一笔账，16 KiB 的中间值为什么能少搬 32 KiB？",
+        "paragraphs": [
+          "输入 A 和 B 各有 8,192 个半精度浮点数（FP16）。每个数占 2 字节，一路共 16,384 字节，即 16 KiB。逐位置相加，和也用 FP16 保存。接着做 ReLU，把小于 0 的数改成 0。看前两项，[1, −5] 加 [3, 3] 得 [4, −2]，再得到 [4, 0]。核对 Add 的功能和数据类型与 Relu 的功能和数据类型。",
+          "实现 分开执行 Add 和 ReLU　·　读两路输入 32 KiB　·　写出中间和 16 KiB　·　读回中间和 16 KiB　·　写最终结果 16 KiB　·　GM 有效读写量 80 KiB",
+          "实现 在同一向量核内融合　·　读两路输入 32 KiB　·　写出中间和 0　·　读回中间和 0　·　写最终结果 16 KiB　·　GM 有效读写量 48 KiB",
+          "两个算子分开时，先算完加法，将和写到 GM。等写入完成，下一算子再把和搬回片上统一缓冲区 UB。融合后，让 ReLU 直接使用留在片上的和，输入仍由 MTE2 搬入，最终结果仍由 MTE3 写出。参见 Ascend C《基本架构》表 2 和典型数据流。",
+          "两个方案都只要求返回最终结果，假设每个有效元素只按表中次数进出 GM，片上空间足够，没有额外溢写。少用的 GM 临时空间是 16 KiB，少搬的是一次写加一次读，共 32 KiB。如果另一分支还要求把和保存到 GM，融合后要再写 16 KiB，总量变成 64 KiB。这里统计到本算子写完为止。",
+          "访问 GM 时，二级缓存 L2 可能命中。80 − 48 = 32 KiB 衡量的是逻辑读写差额。高带宽内存 HBM 接口上的字节数还受缓存、对齐和回写时机影响。不能由此推算加速比。查阅 L2 Cache 的访问与替换流程。",
+          "配套图文《算子融合省下了哪些读写？》另取 1,024 个位置，每个位置先乘再加。FP16 乘积占 2,048 字节，少搬 4,096 字节。文章还比较了保留两次舍入与改为一次舍入的结果。本片的加法和 ReLU 保留原来的计算顺序和精度，不能用本片的数值相等证明任意融合都能改变舍入顺序。"
+        ],
+        "links": [
+          {
+            "title": "Add 的功能和数据类型",
+            "url": "https://asc.gitcode.com/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Add.html"
+          },
+          {
+            "title": "Relu 的功能和数据类型",
+            "url": "https://asc.gitcode.com/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Relu.html"
+          },
+          {
+            "title": "Ascend C《基本架构》表 2 和典型数据流",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.html"
+          },
+          {
+            "title": "L2 Cache 的访问与替换流程",
+            "url": "https://asc.gitcode.com/guide/operator_practice/simd_operator_optimization/memory_access/l2_cache_mode_config.html"
+          }
+        ]
+      },
+      {
+        "title": "第二笔账，同一块乘积有两条去路",
+        "paragraphs": [
+          "沿用第五集的矩阵和偏置。A 的两行是 [1, 2]、[3, 4]，B 的两行是 [1, 2]、[3, 1]。按行乘列得到 P，每行加偏置 [3, −6] 得到 Z，最后逐元素做 ReLU。下表两条路径只改变 P 的交接方式。",
+          "位置 左上　·　Cube 得到 P 1 × 1 + 2 × 3 = 7　·　Vector 加偏置得 Z 7 + 3 = 10　·　经 GM 的最终值 10　·　直通的最终值 10",
+          "位置 右上　·　Cube 得到 P 1 × 2 + 2 × 1 = 4　·　Vector 加偏置得 Z 4 − 6 = −2　·　经 GM 的最终值 0　·　直通的最终值 0",
+          "位置 左下　·　Cube 得到 P 3 × 1 + 4 × 3 = 15　·　Vector 加偏置得 Z 15 + 3 = 18　·　经 GM 的最终值 18　·　直通的最终值 18",
+          "位置 右下　·　Cube 得到 P 3 × 2 + 4 × 1 = 10　·　Vector 加偏置得 Z 10 − 6 = 4　·　经 GM 的最终值 4　·　直通的最终值 4",
+          "A、B 为 FP16，L0C 中的乘积按 FP32 累加。两路均按 FP32 传递乘积、加偏置并激活。这里的小整数都能精确表示。四格取自满足布局和对齐要求的大块，其他乘积项设为零。实际指令的分形和搬运大小不能直接取这四格。核对 asc_mmad 的架构 3510 数据类型组合表。前半段的 32 KiB 差额只属于那组向量数据。",
+          "经过 GM。 矩阵核运算结束后，FixPipe 将 L0C 中的 P 写到 GM。确认写完，向量核用 MTE2 把 P 搬入自己的 UB。第五集所选 Atlas A2 的 2201 架构通过 GM 进行这种交接。3510 也可选择这条路径。",
+          "片上直通。 选用昇腾 950PR 或 950DT 系列的 DAV_3510。矩阵核 AIC 的 FixPipe 可把 L0C 的结果单向写进目标向量核 AIV 的 UB。向量核通过寄存器访问 UB，画面简化了寄存器层。偏置另行提供，最终结果仍须由 MTE3 写回 GM。详见 Ascend C《数据通路》图 2 和表 1。"
+        ],
+        "links": [
+          {
+            "title": "asc_mmad 的架构 3510 数据类型组合表",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.html"
+          },
+          {
+            "title": "Atlas A2 的 2201 架构",
+            "url": "https://asc.gitcode.com/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.html"
+          },
+          {
+            "title": "Ascend C《数据通路》图 2 和表 1",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/data_move_guide/overview/data_path.html"
+          }
+        ]
+      },
+      {
+        "title": "单目标直通要满足什么条件？",
+        "paragraphs": [
+          "核与目的地。 本例采用 3510 的 C 接口 asc_copy_l0c2ub。它要求 Mix 混合算子配置为 1 个 AIC 配 2 个 AIV。选单目标模式 DUAL_DST_DISABLE，令 sub_blockid = 0，整块交给 AIV0，AIV1 不接收这块数据。见 asc_copy_l0c2ub 的参数、约束与示例。",
+          "格式与精度。 选择 float 到 float，关闭量化与随路激活，保留先加偏置再做 ReLU 的顺序。若把 Nz 分形转为 ND 连续行，需同时设置转换参数与步长。该搬运接口要求 L0C 源地址按 64 字节、UB 目的地址按 32 字节对齐。另需检查矩阵指令自身的对齐、起始偏移、跨度和扣除预留后的可用空间。参见 L1/L0C 与 UB 搬运指南中的目的选择、步长与边界。",
+          "版本。 上述 C 接口按 Ascend C 开发文档中标明架构 3510 的条目核验。该网站由开发分支持续生成，部署时应按所装 CANN 版本复核支持表。还可对照 CANN 社区版 9.1.0-beta2 的 C++ Fixpipe 接口中 CO1 到 UB 的参数说明。两个接口的参数名和适用条件分别查表。"
+        ],
+        "links": [
+          {
+            "title": "asc_copy_l0c2ub 的参数、约束与示例",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_3510.html"
+          },
+          {
+            "title": "L1/L0C 与 UB 搬运指南中的目的选择、步长与边界",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/data_move_guide/l1_or_l0c_ub_data_move.html"
+          },
+          {
+            "title": "CANN 社区版 9.1.0-beta2 的 C++ Fixpipe 接口",
+            "url": "https://www.hiascend.com/doc_center/source/zh/CANNCommunityEdition/910beta2/API/ascendcopapi/atlasascendc_api_07_0251.html"
+          }
+        ]
+      },
+      {
+        "title": "一次交接，为什么要等两次？",
+        "paragraphs": [
+          "先保证矩阵流水 PIPE_M 已经生成这块结果，搬出流水 PIPE_FIX 才能使用它。接下来，假定目标 UB 槽最初空闲，下一个结果还要复用同一地址。",
+          "画内标记 ready　·　谁发出通知 AIC 确认 FixPipe 已完成对目标 UB 的写入　·　谁要等，等到才能做什么 AIV0 收到通知才可以读这块乘积",
+          "画内标记 released　·　谁发出通知 AIV0 确认对这段地址的最后一次访问已完成　·　谁要等，等到才能做什么 AIC 收到通知才可以再次覆盖同一槽位",
+          "两个英文词是动画里的状态名。实际可用模式 4 的 asc_sync_intra_arrive 与 asc_sync_intra_wait 配对实现同一组内的定向同步。按 950 系列约束设置发出和等待的流水及对应标识，分别处理两个方向。若原槽还被后续写回读取，要等该读取结束才能释放。等待约束有关联的流水，镜头停顿不表示整颗芯片停转。",
+          "第七集测试用于复算教学模型。片中省略真实芯片版图、缓存命中时序和调度开销，未在 NPU 上测量性能。"
+        ],
+        "links": [
+          {
+            "title": "asc_sync_intra_arrive",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_intra_arrive.html"
+          },
+          {
+            "title": "asc_sync_intra_wait",
+            "url": "https://asc.gitcode.com/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_intra_wait.html"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "flash-attention",
+    "title": "FlashAttention：不存整张注意力表怎样算 Softmax？",
+    "short": "FlashAttention",
+    "description": "四个分数，片上一次只放两个。第三个分数突然变大，前两个早已被覆盖，还来得及改吗？看蓝色的三条刻度怎样一起缩短，再用整行的答案验算。本集采用 FlashAttention-2 的前向顺序，容量按教学假设复算。",
+    "theme": "#FFC077",
+    "duration": 135.0,
+    "chapters": [
+      [
+        0.0,
+        "FlashAttention"
+      ],
+      [
+        9.0,
+        "先算整行"
+      ],
+      [
+        27.0,
+        "两块能各算各的吗？"
+      ],
+      [
+        40.5,
+        "覆盖前，留下三个量"
+      ],
+      [
+        63.0,
+        "新最大值出现了"
+      ],
+      [
+        81.0,
+        "合并，再验算"
+      ],
+      [
+        108.0,
+        "从四个位置到整张表"
+      ]
+    ],
+    "domains": [
+      "03",
+      "06"
+    ],
+    "thumb": "flash-attention/thumb.webp",
+    "article": "../articles/dist/flash-attention.html",
+    "lab": "../lab/dist/index.html?learn=kvcache&topic=flash-attention",
+    "quiz": {
+      "at": 77,
+      "question": "最大值从 ln 2 升到 ln 4，甲块留下的分子和分母都要乘多少？",
+      "choices": [
+        "2",
+        "1",
+        "1/2"
+      ],
+      "correct": 2,
+      "feedback": [
+        "新最大值更大，减去它以后旧权重会变小。",
+        "直接相加会把两套不同尺度的权重混在一起。",
+        "对，旧分子和旧分母要一起减半。"
+      ],
+      "explanation": "α = exp(ln 2 − ln 4) = 1/2。旧分子 [1/2, 3] 变成 [1/4, 3/2]，旧分母 3/2 变成 3/4。加上乙块后，[9/4, 3] 除以 9/4 得 [1, 4/3]。"
+    },
+    "captions": [
+      {
+        "start": 0.0,
+        "end": 4.333,
+        "text": "每个位置都给全句打分。\n句子长一倍，分数就有四倍。",
+        "direction": "从金属网格上方靠近。逐个照亮同一查询行的四个位置，含当前位置。",
+        "narration": "在全可见的注意力里，每个位置都要给包括自己在内的所有位置打分。长度翻倍，分数就有四倍。"
+      },
+      {
+        "start": 4.333,
+        "end": 9.0,
+        "text": "只看一行。四个分数，\n手边一次却只能放两个。",
+        "direction": "甲块从网格中升起，后两个位置仍在远处。示意容量为两格。",
+        "narration": "只看一行。四个分数，手边一次却只能放两个。"
+      },
+      {
+        "start": 9.0,
+        "end": 13.3,
+        "text": "四个分数记作 s，先算整行。\nln 和 exp 互为逆运算。",
+        "direction": "四个位置横向铺开。分数 0、ln 2、ln 4、ln 2 分别取自然指数，长出 1、2、4、2 个单位。",
+        "narration": "先算整行。这里的 ln 是自然对数，exp 是自然指数，两者正好互逆。"
+      },
+      {
+        "start": 13.3,
+        "end": 17.7,
+        "text": "总共 9 份，第三个位置占 4 份。\n这样分配权重，就叫 Softmax。",
+        "direction": "九个单位按位置重新排列成一条带。对应分数的权重依次分得 1、2、4、2 份。",
+        "narration": "取指数得到一、二、四、二。各自除以总份数九，就得到了四个 Softmax 权重。"
+      },
+      {
+        "start": 17.7,
+        "end": 22.633,
+        "text": "每个位置都带着一对数。\n按份数相乘，再逐列相加。",
+        "direction": "四个权重与各自的值向量对齐。乘积依次落下，第一列加得 9，第二列加得 12。",
+        "narration": "每个位置还带着一对数，叫值向量。先用各自的份数乘它们，再把对应分量加起来。"
+      },
+      {
+        "start": 22.633,
+        "end": 27.0,
+        "text": "两个和都除以 9。\n先把这对答案记下来。",
+        "direction": "加权和 [9,12] 与指数和 9 合并为一道除式，落下整行输出 [1,4/3]。",
+        "narration": "九除以九得一，十二除以九得三分之四。这是我们待会儿要对照的答案。"
+      },
+      {
+        "start": 27.0,
+        "end": 31.7,
+        "text": "现在分成甲、乙两块。\n甲有 3 份，乙有 6 份。",
+        "direction": "保留相同编号，蓝色三份向左、铜色六份向右。各自聚成一组，分子分别为 [1,6]、[8,6]。",
+        "narration": "现在分成甲、乙两块。甲有 3 份，乙有 6 份。"
+      },
+      {
+        "start": 31.7,
+        "end": 35.8,
+        "text": "如果各自除以自己的份数，\n两块就都变成了一整份。",
+        "direction": "两组长度各自归一，显示局部答案 [1/3,2] 与 [4/3,1]，两条带子等长。",
+        "narration": "如果各自除以自己的份数，两块就都变成了一整份。"
+      },
+      {
+        "start": 35.8,
+        "end": 40.5,
+        "text": "再取平均，两个数都错了。\n乙的份数本该是甲的两倍。",
+        "direction": "两个局部输出取平均得 [5/6,3/2]。与整行答案逐项对照，原来的三比六由参照刻线指出。",
+        "narration": "把两块答案直接平均，两个分量都错了。乙原来的指数和是甲的两倍，不能一人一半。"
+      },
+      {
+        "start": 40.5,
+        "end": 45.133,
+        "text": "先别急着除。为防指数太大，\n每个分数先减同一个最大值。",
+        "direction": "只留下甲。写出 exp(s − m)，分数和自然指数一同降低。相同因子在最后相除时抵消。",
+        "narration": "直接取指数可能会溢出。先减去相同的最大值，可以把每个指数控制在一以内，最后相除时这个公因子会约掉。"
+      },
+      {
+        "start": 45.133,
+        "end": 49.267,
+        "text": "甲的最大值是 ln 2。\n减去它，再取指数。",
+        "direction": "标出 m = ln 2。两列给出 exp(0 − ln 2) 和 exp(ln 2 − ln 2)，得到 1/2 和 1。",
+        "narration": "甲的最大值是 ln 2。减去它，再取指数。"
+      },
+      {
+        "start": 49.267,
+        "end": 53.833,
+        "text": "把这两个数相加，\n就有了最后做除法的分母。",
+        "direction": "两条蓝带在同一把尺上首尾相接，累计分母 l 为 3/2。",
+        "narration": "二分之一加一，得到分母二分之三。先保留它，不做除法。"
+      },
+      {
+        "start": 53.833,
+        "end": 58.733,
+        "text": "用它们给两对数加权，\n分子也有两个分量。",
+        "direction": "第一项乘 [1,0]，第二项乘 [0,3]。分子 u 的两个分量 1/2 与 3 保留在各自的尺上。",
+        "narration": "给值向量加权求和，得到分子。它有两个分量，分别是二分之一和三。"
+      },
+      {
+        "start": 58.733,
+        "end": 63.0,
+        "text": "记住最大值、分母和分子。\n甲的分数就可以覆盖了。",
+        "direction": "保留 m 与三条蓝色量尺。原始分数退出，分母和分子的四分之一刻线保留。",
+        "narration": "记住最大值、分母和分子。甲的分数就可以覆盖了。"
+      },
+      {
+        "start": 63.0,
+        "end": 67.267,
+        "text": "第三个分数是 ln 4，\n比原来的最大值还大。",
+        "direction": "标出乙的两个分数，最大值从 ln 2 换成 ln 4，蓝条尚未改动。",
+        "narration": "第三个分数是 ln 4，比原来的最大值还大。"
+      },
+      {
+        "start": 67.267,
+        "end": 71.8,
+        "text": "最大值换了，旧的每一项\n都要乘同一个换算因子 α。",
+        "direction": "分解 exp(s − m′)。共同因子 exp(m − m′) 被单独挑出，和旧分数 s 无关。",
+        "narration": "换了最大值，旧指数都要乘上同一个因子。它只取决于两个最大值，不需要读回旧分数。"
+      },
+      {
+        "start": 71.8,
+        "end": 76.333,
+        "text": "从 ln 2 换到 ln 4，\n每一份都缩成原来的一半。",
+        "direction": "算出 α = 2/4。三条旧贡献同步收缩，细线留住原来的长度。",
+        "narration": "从 ln 2 换到 ln 4，每一份都缩成原来的一半。"
+      },
+      {
+        "start": 76.333,
+        "end": 81.0,
+        "text": "旧分母和分子的两个分量，\n一个都不能漏。",
+        "direction": "77 秒停在换算后的 3/4、1/4、3/2，旁边各留缩放前的数值。",
+        "narration": "分母变成四分之三。分子的两个分量变成四分之一和二分之三。"
+      },
+      {
+        "start": 81.0,
+        "end": 85.633,
+        "text": "再看乙。按新的最大值算，\n两个指数是 1 和 1/2。",
+        "direction": "铜色指数进入。两个值向量分别贡献 [2,1] 和 [0,1/2]。蓝色旧贡献不动。",
+        "narration": "再看乙。按新的最大值算，两个指数是 1 和 1/2。"
+      },
+      {
+        "start": 85.633,
+        "end": 89.8,
+        "text": "乙给分母添了 3/2。\n接到蓝条后面，一共多少？",
+        "direction": "在原有的 3/4 后接入乙的 3/2，同一把尺显示新分母 9/4。",
+        "narration": "乙给分母添了 3/2。接到蓝条后面，一共多少？"
+      },
+      {
+        "start": 89.8,
+        "end": 94.4,
+        "text": "再把乙的两个分量加进来，\n分子和分母就都齐了。",
+        "direction": "铜色的 2、3/2 依次紧接在蓝色的 1/4、3/2 后面。两项新分子为 9/4 和 3。",
+        "narration": "第一项加二，第二项加二分之三。分子现在是四分之九和三。"
+      },
+      {
+        "start": 94.4,
+        "end": 99.067,
+        "text": "假如漏乘 α，甲块就太重了。\n还认得这个错误答案吗？",
+        "direction": "反事实演示。旧量恢复原长，分子 [5/2,9/2] 除以分母 3，重现错误的 [5/6,3/2]。",
+        "narration": "假如漏乘 α，甲块就太重了。还认得这个错误答案吗？"
+      },
+      {
+        "start": 99.067,
+        "end": 103.367,
+        "text": "把蓝条缩回一半，最后再除。\n和整行算出的答案一样。",
+        "direction": "原位恢复三条正确长度。[9/4,3] 同除以 9/4，得到 [1,4/3]。",
+        "narration": "恢复正确比例，两个分量都除以四分之九，得到一和三分之四。和整行答案一致。"
+      },
+      {
+        "start": 103.367,
+        "end": 108.0,
+        "text": "边读边更新，最后统一做除法。\n这就用到了在线归一化。",
+        "direction": "保留蓝铜两段的正确相对长度。把分块与整行输出放在同一画面，沿分母标出三等份。",
+        "narration": "只要一边读入，一边更新累计量，就能在整行结束时只做一次归一化。这里沿用 FlashAttention 第二版的算法。"
+      },
+      {
+        "start": 108.0,
+        "end": 112.3,
+        "text": "放大到 8 个注意力头。分数和概率\n若都存半精度表，要多大？",
+        "direction": "两组各八层，按每层 4096² 个 FP16 数、每数两字节，同时保留共 512 MiB。",
+        "narration": "假设有八个注意力头，每个头都要看四千零九十六个位置。分数和概率同时存半精度表，合计五百一十二 MiB。"
+      },
+      {
+        "start": 112.3,
+        "end": 117.1,
+        "text": "FlashAttention 分块算。\n只看一个头的一轮分数。",
+        "direction": "两叠表退去，单头 128 行、64 列的一片 FP16 分数占 16 KiB。",
+        "narration": "换成分块计算。只算一个头、一轮里的一小片分数，十六 KiB。这个数字不包含其他工作空间。"
+      },
+      {
+        "start": 117.1,
+        "end": 121.333,
+        "text": "换一轮，分数可以覆盖。\n每行的累计量还要接着用。",
+        "direction": "另列行状态。每行两个标量、64 个分子分量，都按 FP32，128 行合计 33 KiB。",
+        "narration": "固定一百二十八行查询，分数片可以复用。每行要留下最大值、分母和六十四个分子分量。"
+      },
+      {
+        "start": 121.333,
+        "end": 125.867,
+        "text": "每轮看 64 个位置。\n走完 64 轮，才轮到这批行做除法。",
+        "direction": "分数片依次复用。进度尺走完 4096 个键，状态列在整个查询块内保留。",
+        "narration": "每轮看 64 个位置。走完 64 轮，才轮到这批行做除法。"
+      },
+      {
+        "start": 125.867,
+        "end": 130.7,
+        "text": "整张表按长度的平方增长。\n逐行留统计量，只按长度增长。",
+        "direction": "用方阵与一列比较 O(N²) 和 O(N)。固定头数和宽度，统计量指论文中为反向另存的每行一个数。",
+        "narration": "固定头数和宽度，整张表的面积随序列长度平方增长。按论文方案为反向每行另存一个统计量，只随长度线性增长。"
+      },
+      {
+        "start": 130.7,
+        "end": 135.0,
+        "text": "每一对位置仍然要打分。\n省下的，是把整张表存起来的空间。",
+        "direction": "回到最初一行四个位置的手算。最终答案 [1,4/3] 停在出料位，稠密打分工作量没有消失。",
+        "narration": "回到四个位置。每个分数都算过，答案没变。即使不保留整张表，仍然可以得到同样的加权平均。"
+      }
+    ],
+    "sources": [
+      {
+        "title": "算例与条件",
+        "paragraphs": [
+          "77 秒，为什么三条蓝带一起缩短？ 读到乙块时，分数的最大值从 ln 2 升到了 ln 4。所有旧权重都要换到同一把新尺上。换算系数只和两个最大值有关，所以保留合计就能更新，不用读回甲块的分数。"
+        ],
+        "links": []
+      },
+      {
+        "title": "四个位置的整行答案",
+        "paragraphs": [
+          "采用图文课《FlashAttention 如何分块计算 Softmax？》的同一行。只看一个注意力头，所有位置都可见，不加掩码，关闭随机丢弃。查询为 [2,0,0,0]，每个键只有第一列可能非零。查询与键做点积再除以 √4，得到的分数恰好等于键的第一列。ln 是自然对数，exp 是自然指数。",
+          "块与位置 甲 1　·　分数 s 0　·　份数 exp(s) 1　·　值向量 v [1,0]　·　份数 × v [1,0]",
+          "块与位置 甲 2　·　分数 s ln 2　·　份数 exp(s) 2　·　值向量 v [0,3]　·　份数 × v [0,6]",
+          "块与位置 乙 3　·　分数 s ln 4　·　份数 exp(s) 4　·　值向量 v [2,1]　·　份数 × v [8,4]",
+          "块与位置 乙 4　·　分数 s ln 2　·　份数 exp(s) 2　·　值向量 v [0,1]　·　份数 × v [0,2]",
+          "每个位置的份数除以总份数 9，得到 Softmax 权重 [1/9,2/9,4/9,2/9]。用这些权重给四个值向量做加权平均，输出是 [9,12] ÷ 9 = [1,4/3]。",
+          "甲块单独算出 [1,6] ÷ 3 = [1/3,2]，乙块单独算出 [8,6] ÷ 6 = [4/3,1]。直接取平均得到 [5/6,3/2]。这样会给甲乙各一半权重，而原先 9 份里甲只占 3 份，乙占 6 份。"
+        ],
+        "links": []
+      },
+      {
+        "title": "旧分子、旧分母怎样换算",
+        "paragraphs": [
+          "先从每个分数减去同一个最大值 m，再取指数。所有指数都不超过 1，至少一个等于 1。分子和分母同时乘上了同一个正数 exp(−m)，最后相除时这个因子抵消。这样即使给每个分数加上 1000，也无须单独计算极大的 exp(1000)。",
+          "每个查询行维护最大值 m、分母 l 和未做除法的分子向量 u。每读一块，取旧最大值和本块最大值中较大的那一个，记为 m′。对任意旧位置，exp(s − m′) = exp(s − m) × exp(m − m′)。右侧第二个因子 α 与具体位置无关，可以直接乘在旧 l 和旧 u 的每个分量上。原理见 Milakov 与 Gimelshein 的在线归一化算法 3 和 FlashAttention-2 第 3.1.1 节、算法 1。",
+          "换算位置 甲读完，指数为 1/2、1　·　参考最大值 ln 2　·　分母 l 3/2　·　分子 u [1/2,3]",
+          "换算位置 77 秒，甲的旧量都乘 α = 2/4　·　参考最大值 ln 4　·　分母 l 3/4　·　分子 u [1/4,3/2]",
+          "换算位置 乙的新增量，指数为 1、1/2　·　参考最大值 ln 4　·　分母 l 3/2　·　分子 u [2,3/2]",
+          "换算位置 合计　·　参考最大值 ln 4　·　分母 l 9/4　·　分子 u [9/4,3]",
+          "97 秒的反例。 漏乘 α，分母会变成 3/2 + 3/2 = 3，分子会变成 [5/2,9/2]。相除又得到 [5/6,3/2]。本例两块按各自最大值计算的分母恰好相同，才会重现开头的错误平均。",
+          "102 秒的核验。 换算后用 [9/4,3] ÷ (9/4)，结果是 [1,4/3]。如果先读乙，最大值始终为 ln 4，α 等于 1，后来读到的甲也要按 ln 4 计算。若改把第 3 项设成 ln 8，按原顺序 α 变为 1/4，输出变成 [17/13,16/13]。若去掉第 3 项，甲乙最大值都为 ln 2，漏乘也能通过，故测试必须包含最大值发生变化的输入。"
+        ],
+        "links": [
+          {
+            "title": "Milakov 与 Gimelshein 的在线归一化算法 3",
+            "url": "https://arxiv.org/pdf/1805.02867#page=3"
+          },
+          {
+            "title": "FlashAttention-2 第 3.1.1 节、算法 1",
+            "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/98ed250b203d1ac6b24bbcf263e3d4a7-Paper-Conference.pdf#page=5"
+          }
+        ]
+      },
+      {
+        "title": "从一行到 4096 行",
+        "paragraphs": [
+          "批量为 1，8 个头，查询和键的长度同为 N = 4096，键和值的宽度都改为 64。假定半精度 FP16 每数 2 字节，单精度 FP32 每数 4 字节。1 KiB 为 1024 字节，1 MiB 为 1024 KiB。",
+          "范围 所有头，同时保存整张分数表和概率表，均为 FP16　·　计算式 2 × 8 × 4096² × 2 B　·　有效数据量 512 MiB",
+          "范围 一个头、一轮的 FP16 分数片　·　计算式 128 × 64 × 2 B　·　有效数据量 16 KiB",
+          "范围 一个头、当前 128 个查询的 FP32 行状态　·　计算式 128 × (1 + 1 + 64) × 4 B　·　有效数据量 33 KiB",
+          "范围 论文方案，全部头为反向另存每行一个 FP32 统计值　·　计算式 8 × 4096 × 4 B　·　有效数据量 128 KiB",
+          "每轮访问 64 个键，扫完 4096 个键要 64 轮。上一轮的指数用完就能覆盖，128 个查询的行状态要一直留到最后。每个头有 32 批查询。若把分数和概率放在同一处先后使用，基线也只需保留一张表。不能拿全部头的 512 MiB 除以单头一轮的 16 KiB 推算节省倍数。这里没有统计输入、输出、对齐、工作区、多份缓冲和并发执行的完整内存峰值。",
+          "固定头数、向量宽度和分块大小，整张分数表占 O(N²) 空间。按论文方案，为反向计算单独保留的逐行统计值占 O(N) 空间。这个值是 m + ln(l)，手算例里为 ln 4 + ln(9/4) = ln 9。稠密前向仍需给每头 N² 对位置打分。若下游要求返回全部概率，单这张输出表就要 O(N²) 空间。",
+          "FlashAttention 原论文第 3.1 节、算法 1 先固定键和值块，分块更新归一化输出。本集用 FlashAttention-2 的前向算法及空间分析，固定查询块，遍历键值块，最后才除一次。实数下两种算法等价，浮点计算的末位可能随运算顺序改变。"
+        ],
+        "links": [
+          {
+            "title": "FlashAttention 原论文第 3.1 节、算法 1",
+            "url": "https://proceedings.neurips.cc/paper_files/paper/2022/file/67d57c32e20fd0a7a302cb81d36e40d5-Paper-Conference.pdf#page=4"
+          },
+          {
+            "title": "FlashAttention-2 的前向算法及空间分析",
+            "url": "https://proceedings.iclr.cc/paper_files/paper/2024/file/98ed250b203d1ac6b24bbcf263e3d4a7-Paper-Conference.pdf#page=5"
+          }
+        ]
+      },
+      {
+        "title": "昇腾接口的边界",
+        "paragraphs": [
+          "部署时按算子接口分配空间。以 CANN 8.5.0 的 aclnnFlashAttentionScoreV2 参数表 为例，BNSD 布局下两个反向所需的统计输出 softmaxMaxOut 和 softmaxSumOut 均为 FLOAT。代入批量、头数、查询长度，单份形状为 [1,8,4096,8]，占 1 MiB，两份共 2 MiB。论文推演的 128 KiB 不能直接当成这两份输出所需空间。算子额外工作区还须按接口查询。",
+          "片中金属网格用于展示位置关系、容量和复用。没有在昇腾设备上测量带宽、延迟或峰值内存。可在 video 目录运行 .venv/bin/python -m unittest tests.test_flash_attention -v，用复算测试对照动画模型。"
+        ],
+        "links": [
+          {
+            "title": "CANN 8.5.0 的 aclnnFlashAttentionScoreV2 参数表",
+            "url": "https://www.hiascend.com/document/detail/en/CANNCommunityEdition/850/API/aolapi/context/ops-transformer/aclnnFlashAttentionScoreV2.md"
+          }
+        ]
+      }
+    ]
+  }
+]
+</script>
+<script src="./player/room.js"></script>
+</body>
+</html>
